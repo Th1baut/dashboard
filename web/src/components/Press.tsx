@@ -76,7 +76,10 @@ export function Press() {
     return () => { stop = true; if (cur) cur.scrollLeft = 0; setActive(-1); };
   }, [key]);
 
-  const items = data?.items.filter((i) => /^https?:\/\//.test(i.url)) ?? [];
+  // Tourniquet MONDE, ASI, JOURS : sinon Le Monde (bien plus prolifique) occupe tout le haut de la liste.
+  const groups = (Object.keys(SOURCES) as PressSource[]).map((src) =>
+    (data?.items ?? []).filter((i) => i.source === src && /^https?:\/\//.test(i.url)).sort((x, y) => y.publishedAt.localeCompare(x.publishedAt)));
+  const items = Array.from({ length: Math.max(0, ...groups.map((g) => g.length)) }, (_, n) => groups.map((g) => g[n])).flat().filter(Boolean);
   const up = data ? new Date(data.updatedAt) : null;
   const label = !error ? 'EN DIRECT' : up ? `HORS LIGNE · MAJ ${pad(up.getHours())}:${pad(up.getMinutes())}` : 'HORS LIGNE';
 
