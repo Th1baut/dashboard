@@ -1,0 +1,53 @@
+# Dashboard maison — règles du projet
+
+Écran d'accueil pour un iPad 10,9" en paysage (1180×820), installé comme une webapp.
+Propriétaire : Thibaut. Langue du projet, des commentaires et des messages de commit : **français**.
+
+## Architecture (à respecter dans toute modification)
+- `web/` : le site (Vite + React + TypeScript). Il ne lit **que** des fichiers `data/<bloc>.json`, en **chemin relatif** (`base: './'`). Jamais d'URL absolue, jamais d'appel direct à une API tierce qui demande une clé.
+- `collectors/` : scripts Node (ESM, Node ≥ 20, aucune dépendance si possible). Un collecteur = une source = un fichier `data/<bloc>.json`. Usage : `node collectors/<nom>.mjs <dossier-de-sortie>`. En cas d'échec, sortir avec un code d'erreur **sans** écrire de fichier vide : l'ancien JSON reste en ligne.
+- Les types partagés des JSON sont dans `web/src/types.ts` : tout nouveau collecteur y déclare son format.
+- `.github/workflows/deploy.yml` : phase OVH (GitHub Actions → SFTP vers `www/dashboard` sur l'hébergement gratuit OVH). Ne jamais toucher à `www/` hors de `www/dashboard`.
+- Phase NAS (cible, V0.4) : conteneur Docker qui sert le même `web/dist` et lance les mêmes collecteurs, accès Tailscale, sous-domaine `dashboard.thibaut-charron.com` via Cloudflare Tunnel.
+
+## Sécurité
+- Clés et mots de passe : uniquement dans les secrets GitHub (puis le `.env` du NAS, non versionné). Jamais dans `web/`, jamais dans un JSON publié, jamais dans un commit.
+- Rien de privé sur OVH : l'agenda, les Rappels, les courses et l'écriture d'événements attendent le NAS.
+- Le site OVH est public : pas de données personnelles dans les JSON (noms d'enfants, adresses, agenda).
+
+## Style (maquettes : https://claude.ai/artifact/AwxNYKzzyNagSXrtWXovMp)
+- « Per Aspera à ~35 % » : fond sable `#E8D5C6` avec courbes de niveau, panneaux ardoise `#22303A`, papier `#F4ECE5`, accents bleu `#1F5F8F` et orange `#C8622E`.
+- Polices : Barlow Condensed (titres, chiffres, en majuscules), Barlow (texte).
+- En-têtes « DIRECTIVE : … », pas de coins à repères blancs, pas d'emoji (icônes SVG au trait).
+- Animations lentes et discrètes (chiffres qui défilent, glissements, pulsations), toutes coupées par `prefers-reduced-motion`.
+- Cibles tactiles ≥ 44 px, contraste ≥ 4,5:1.
+
+## Feuille de route
+V0.1 socle + météo (fait) · V0.2 presse, Bluesky top 5, Steam (plus bas historique), vigilance + bandeau d'alertes · V0.3 déchets Aytré, projets GitHub/Notion, modes matin/journée/soir · V0.4 NAS · V0.5 agenda · V0.6 Courses & repas.
+
+## Agents et orchestration automatique (`.claude/agents/`)
+architecte (Opus) · dev-front (Sonnet) · integrations (Sonnet) · relecteur (Opus) · nas-devops (Sonnet) · entretien (Haiku).
+
+**La session principale est le chef d'orchestre.** Thibaut décrit ce qu'il veut, sans nommer d'agent : c'est à toi de choisir et d'enchaîner les agents, sans lui demander lequel utiliser. Les agents ne peuvent pas s'appeler entre eux : c'est toi qui passes le relais, en transmettant à chacun le contexte utile (plan, fichiers concernés, résultat de l'agent précédent).
+
+### Qui appeler
+| Demande | Agent |
+|---|---|
+| Nouvelle version, nouveau bloc, nouvelle source, choix technique, question « comment faire ? » | `architecte` |
+| Interface, style, mise en page, animation, bloc à afficher | `dev-front` |
+| Récupérer des données, brancher ou réparer une API, ajouter une étape au déploiement des données | `integrations` |
+| NAS, Docker, Tailscale, Cloudflare, sous-domaine, sauvegardes, problème de déploiement | `nas-devops` |
+| Vérifier que tout marche, mettre la doc à jour, ménage, Notion, dépendances | `entretien` |
+| Toute modification de code terminée | `relecteur` (toujours) |
+
+### Enchaînements par défaut
+1. **Nouvelle fonctionnalité** : `architecte` (plan) → `integrations` (données) → `dev-front` (affichage) → `relecteur`. Si le plan contient une question pour Thibaut, s'arrêter et la lui poser avant de coder.
+2. **Petite retouche visuelle** : `dev-front` → `relecteur` (pas besoin de plan).
+3. **Source en panne** : `entretien` (diagnostic) → `integrations` (réparation) → `relecteur`.
+4. **Travail sur le NAS** : `nas-devops`, avec `architecte` en amont si la décision est lourde. Toute étape difficile à annuler attend l'accord explicite de Thibaut.
+5. **Relecture « À reprendre »** : renvoyer les points bloquants à l'agent qui a écrit le code, puis relire à nouveau. Au bout de deux allers-retours sans succès, s'arrêter et exposer le problème à Thibaut.
+
+### Règles
+- Les tâches indépendantes (ex. deux collecteurs) peuvent être confiées en parallèle.
+- Ne pas appeler d'agent pour une simple question : y répondre directement.
+- À la fin, résumer pour Thibaut en quelques lignes : ce qui a été fait, par quels agents, ce qui reste à faire de son côté (secrets à créer, fusion, test sur l'iPad).
