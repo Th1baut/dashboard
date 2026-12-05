@@ -48,6 +48,13 @@ jobs:
         continue-on-error: true
         run: node collectors/press.mjs web/dist/data
 
+      - name: Collecteur vigilance
+        id: vigilance
+        continue-on-error: true
+        env:
+          METEOFRANCE_APPLICATION_ID: ${{ secrets.METEOFRANCE_APPLICATION_ID }}
+        run: node collectors/vigilance.mjs web/dist/data
+
       - name: Installer lftp
         run: sudo apt-get update -qq && sudo apt-get install -y -qq lftp
 
@@ -106,3 +113,7 @@ jobs:
       - name: Signaler le collecteur presse en échec
         if: steps.press.outcome == 'failure'
         run: echo "::warning::Le collecteur presse a échoué ; l'ancienne revue de presse reste en ligne."
+
+      - name: Signaler le collecteur vigilance en échec
+        if: steps.vigilance.outcome == 'failure'
+        run: echo "::warning::Le collecteur vigilance a échoué ; l'ancienne vigilance reste en ligne."
