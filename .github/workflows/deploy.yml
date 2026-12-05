@@ -93,9 +93,7 @@ jobs:
             # À partir d'ici, toute commande ratée fait échouer l'étape (le rm ci-dessus peut viser des fichiers absents).
             set cmd:fail-exit yes;
             put -O www/dashboard $RUNNER_TEMP/neutre/index.html $RUNNER_TEMP/neutre/.htaccess;
-            mkdir -p $DEST;
             mirror -R --delete --exclude-glob data/ web/dist $DEST;
-            mkdir -p $DEST/data;
             $( [ -d web/dist/data ] && echo "mirror -R web/dist/data $DEST/data;" )
             bye"; then
             echo "::error::Envoi sur OVH échoué (détails masqués pour ne pas divulguer le chemin secret)"; exit 1
