@@ -1,4 +1,4 @@
-# Phase OVH : construit le site, lance les collecteurs, envoie le tout dans www/dashboard.
+# Phase OVH : construit le site, lance les collecteurs, envoie le tout dans www/dashboard/<DASHBOARD_SECRET_PATH>/.
 # Sur le NAS, ce fichier sera remplacé par le conteneur Docker (mêmes collecteurs).
 
 name: Construire et déployer
@@ -49,21 +49,48 @@ jobs:
           LFTP_PASSWORD: ${{ secrets.OVH_FTP_PASSWORD }}
           # sftp par défaut ; mettre la variable de dépôt OVH_PROTOCOL à "ftp" si l'offre refuse le SFTP.
           PROTOCOL: ${{ vars.OVH_PROTOCOL || 'sftp' }}
+          # Chemin secret : le site n'est servi que sous www/dashboard/<ce chemin>/.
+          SECRET_PATH: ${{ secrets.DASHBOARD_SECRET_PATH }}
+        # Le dépôt est public, donc les journaux aussi : aucun echo ni set -x ici, et la sortie de lftp
+        # (qui affiche les chemins de destination) est jetée. Ne pas la réactiver.
         run: |
           if [ -z "$HOST" ] || [ -z "$USER" ] || [ -z "$LFTP_PASSWORD" ]; then
             echo "::error::Secrets OVH_FTP_HOST, OVH_FTP_USER ou OVH_FTP_PASSWORD manquants"; exit 1
           fi
+          if [ -z "$SECRET_PATH" ]; then
+            echo "::error::Secret DASHBOARD_SECRET_PATH manquant : rien n'est publié (voir le README)"; exit 1
+          fi
+          # Défense en plus du masquage automatique de GitHub ; valeur contrôlée (pas de / ni d'espace dans le chemin).
+          echo "::add-mask::$SECRET_PATH"
+          if ! printf '%s' "$SECRET_PATH" | grep -Eq '^[A-Za-z0-9_-]{16,}$'; then
+            echo "::error::DASHBOARD_SECRET_PATH invalide : 16 caractères minimum, lettres, chiffres, - et _ seulement"; exit 1
+          fi
+          DEST="www/dashboard/$SECRET_PATH"
+
+          # Ancienne adresse publique www/dashboard/ : page neutre + pas de listing, et retrait des anciens
+          # fichiers du site (liste fixe, rien d'autre n'est supprimé ; le dossier secret n'est jamais touché).
+          mkdir -p "$RUNNER_TEMP/neutre"
+          printf '<!doctype html><meta charset="utf-8"><meta name="robots" content="noindex"><title></title>\n' > "$RUNNER_TEMP/neutre/index.html"
+          printf 'Options -Indexes\n' > "$RUNNER_TEMP/neutre/.htaccess"
+
           # 1) Le site (sans les données) : miroir exact de web/dist, data/ exclu.
           # 2) Les données : envoyées sans rien supprimer, pour garder l'ancien JSON si un collecteur a échoué.
-          lftp --env-password -u "$USER" "$PROTOCOL://$HOST" -e "
+          if ! lftp --env-password -u "$USER" "$PROTOCOL://$HOST" >/dev/null 2>&1 -e "
             set sftp:auto-confirm yes;
             set ssl:verify-certificate no;
             set net:max-retries 2;
             mkdir -p www/dashboard;
-            mirror -R --delete --verbose --exclude-glob data/ web/dist www/dashboard;
-            mkdir -p www/dashboard/data;
-            $( [ -d web/dist/data ] && echo 'mirror -R --verbose web/dist/data www/dashboard/data;' )
-            bye"
+            rm -r -f www/dashboard/assets www/dashboard/icons www/dashboard/data www/dashboard/manifest.webmanifest;
+            # À partir d'ici, toute commande ratée fait échouer l'étape (le rm ci-dessus peut viser des fichiers absents).
+            set cmd:fail-exit yes;
+            put -O www/dashboard $RUNNER_TEMP/neutre/index.html $RUNNER_TEMP/neutre/.htaccess;
+            mkdir -p $DEST;
+            mirror -R --delete --exclude-glob data/ web/dist $DEST;
+            mkdir -p $DEST/data;
+            $( [ -d web/dist/data ] && echo "mirror -R web/dist/data $DEST/data;" )
+            bye"; then
+            echo "::error::Envoi sur OVH échoué (détails masqués pour ne pas divulguer le chemin secret)"; exit 1
+          fi
 
       - name: Signaler un collecteur en échec
         if: steps.weather.outcome == 'failure'

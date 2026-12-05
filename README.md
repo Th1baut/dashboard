@@ -2,7 +2,7 @@
 
 Écran d'accueil pour l'iPad (installable comme une appli), style « Per Aspera à ~35 % ».
 
-- **Aujourd'hui** : publié sur `https://thibaut-charron.com/dashboard/` (hébergement OVH gratuit), mis à jour par GitHub Actions.
+- **Aujourd'hui** : publié sur `https://thibaut-charron.com/dashboard/<chemin secret>/` (hébergement OVH gratuit), mis à jour par GitHub Actions.
 - **Demain** : le même code tourne sur le NAS (Docker) à l'adresse `dashboard.thibaut-charron.com`.
 
 ## Comment ça marche
@@ -32,16 +32,32 @@ Le workflow `.github/workflows/deploy.yml` tourne :
 - toutes les 30 min de 7 h à 23 h environ ;
 - à la demande (onglet **Actions › Construire et déployer › Run workflow**).
 
-Il construit le site, lance les collecteurs et envoie le résultat par SFTP dans `www/dashboard`.
+Il construit le site, lance les collecteurs et envoie le résultat par SFTP dans `www/dashboard/<chemin secret>/`.
 Le site principal (`www/`) n'est pas touché.
 
 **Secrets à créer** (Settings › Secrets and variables › Actions › *Secrets*) :
 
 | Nom | Valeur |
 |---|---|
-| `OVH_FTP_HOST` | `ftp.cluster129.hosting.ovh.net` |
-| `OVH_FTP_USER` | `thibarn` |
+| `OVH_FTP_HOST` | l'hôte FTP OVH (espace client › Hébergement › FTP-SSH) |
+| `OVH_FTP_USER` | l'identifiant FTP OVH |
 | `OVH_FTP_PASSWORD` | le mot de passe FTP |
+| `DASHBOARD_SECRET_PATH` | le chemin secret de la page (voir ci-dessous) |
+
+**Lien secret.** Le dépôt étant public, la page n'est pas protégée par mot de passe mais cachée derrière une adresse
+impossible à deviner : `https://thibaut-charron.com/dashboard/<DASHBOARD_SECRET_PATH>/`. Sans ce secret, le déploiement
+échoue (rien n'est publié). Générer une valeur longue et aléatoire (16 caractères minimum, lettres, chiffres, `-` et `_` seulement) :
+
+```bash
+node -e "console.log(require('crypto').randomBytes(24).toString('base64url'))"
+```
+
+Ne jamais coller ce lien dans un ticket, un commit ou un message public. Le workflow n'écrit pas le chemin dans les
+journaux (la sortie de l'envoi y est volontairement masquée). Changer de lien : changer le secret, relancer le workflow
+(l'ancien dossier secret reste sur le serveur : le supprimer à la main en SFTP).
+
+L'ancienne adresse `https://thibaut-charron.com/dashboard/` n'affiche plus qu'une page vide (pas de listing) ; à chaque
+déploiement, le workflow supprime les anciens fichiers du site à cet endroit (`assets`, `icons`, `data`, `manifest.webmanifest`).
 
 Si l'envoi échoue en SFTP, créer la **variable** (onglet *Variables*) `OVH_PROTOCOL` = `ftp`.
 
@@ -54,5 +70,5 @@ cd web && npm install && npm run dev
 
 ## Sur l'iPad
 
-Ouvrir `https://thibaut-charron.com/dashboard/` dans Safari › Partager › **Sur l'écran d'accueil**.
+Ouvrir `https://thibaut-charron.com/dashboard/<DASHBOARD_SECRET_PATH>/` (avec le chemin secret) dans Safari › Partager › **Sur l'écran d'accueil**.
 Pour en faire un écran permanent : Réglages › Luminosité › Verrouillage auto › Jamais, et Accès guidé.
