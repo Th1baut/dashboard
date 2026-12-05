@@ -3,7 +3,10 @@ import { useJson } from '../hooks';
 import type { PressData, PressSource } from '../types';
 import { Directive } from './Panel';
 
-const SOURCES: Record<PressSource, string> = { lemonde: 'LE MONDE', asi: 'ARRÊT SUR IMAGES', lesjours: 'LES JOURS' };
+const SOURCES: Record<PressSource, [string, string]> = { lemonde: ['MONDE', 'Le Monde'], asi: ['ASI', 'Arrêt sur images'], lesjours: ['JOURS', 'Les Jours'] };
+const SPEED = 40; // px/s
+const PAUSE_MS = 1500;
+const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
 const HIGHLIGHT_MS = 8000;
 const pad = (n: number) => String(n).padStart(2, '0');
 
@@ -12,6 +15,8 @@ export function Press() {
   const { data, error } = useJson<PressData>('data/press.json', 5 * 60 * 1000);
   const seen = useRef<Set<string> | null>(null);
   const timers = useRef<number[]>([]);
+  const listRef = useRef<HTMLUListElement>(null);
+  const [active, setActive] = useState(-1);
   const [fresh, setFresh] = useState<Set<string>>(new Set());
 
   useEffect(() => () => timers.current.forEach(clearTimeout), []);
@@ -29,6 +34,48 @@ export function Press() {
     seen.current = new Set(ids);
   }, [data]);
 
+  // Effet télex : une seule ligne défile à la fois, seulement si son titre déborde.
+  const key = data?.items.map((i) => i.id).join('|');
+  useEffect(() => {
+    if (!key || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    let stop = false;
+    let cur: HTMLElement | null = null;
+    const wait = (ms: number) => sleep(ms);
+    const scroll = (el: HTMLElement) => new Promise<void>((done) => {
+      const max = el.scrollWidth - el.clientWidth;
+      const t0 = performance.now();
+      const step = (t: number) => {
+        if (stop) return done();
+        el.scrollLeft = Math.min(max, ((t - t0) / 1000) * SPEED);
+        if (el.scrollLeft < max - 0.5) requestAnimationFrame(step); else done();
+      };
+      requestAnimationFrame(step);
+    });
+    (async () => {
+      await wait(PAUSE_MS);
+      if (stop) return;
+      while (!stop) {
+        const els = Array.from(listRef.current?.querySelectorAll<HTMLElement>('.press-title') ?? []);
+        const over = els.map((el, i) => (el.scrollWidth > el.clientWidth + 1 ? i : -1)).filter((i) => i >= 0);
+        if (!over.length) { await wait(5000); continue; }
+        for (const i of over) {
+          if (stop) return;
+          cur = els[i];
+          setActive(i);
+          await wait(PAUSE_MS);
+          if (stop) return;
+          await scroll(els[i]);
+          if (stop) return;
+          await wait(PAUSE_MS);
+          if (stop) return;
+          els[i].scrollLeft = 0;
+          setActive(-1);
+        }
+      }
+    })();
+    return () => { stop = true; if (cur) cur.scrollLeft = 0; setActive(-1); };
+  }, [key]);
+
   const items = data?.items.filter((i) => /^https?:\/\//.test(i.url)) ?? [];
   const up = data ? new Date(data.updatedAt) : null;
   const label = !error ? 'EN DIRECT' : up ? `HORS LIGNE · MAJ ${pad(up.getHours())}:${pad(up.getMinutes())}` : 'HORS LIGNE';
@@ -42,12 +89,12 @@ export function Press() {
       {!data && <p className="press-empty">{error ? 'Revue de presse indisponible pour le moment.' : 'Chargement…'}</p>}
       {data && items.length === 0 && <p className="press-empty">Aucun titre pour le moment.</p>}
       {items.length > 0 && (
-        <ul className="press-list">
-          {items.map((it) => (
+        <ul className="press-list" ref={listRef}>
+          {items.map((it, n) => (
             <li key={it.id} className={fresh.has(it.id) ? 'press-item new' : 'press-item'}>
               <a href={it.url} target="_blank" rel="noopener noreferrer">
-                <span className={`press-src c ${it.source}`}>{SOURCES[it.source] ?? it.source}</span>
-                <span className="press-title">{it.title}</span>
+                <abbr className={`press-src c ${it.source}`} title={SOURCES[it.source]?.[1]}>{SOURCES[it.source]?.[0] ?? it.source}</abbr>
+                <span className={n === active ? 'press-title run' : 'press-title'}>{it.title}</span>
               </a>
             </li>
           ))}
