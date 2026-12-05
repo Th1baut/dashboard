@@ -34,10 +34,19 @@ jobs:
         working-directory: web
         run: npm run build
 
+      # Si un test casse, on n'écrase pas les données en ligne.
+      - name: Tests des collecteurs
+        run: node --test collectors/
+
       - name: Collecteur météo
         id: weather
         continue-on-error: true
         run: node collectors/weather.mjs web/dist/data
+
+      - name: Collecteur presse
+        id: press
+        continue-on-error: true
+        run: node collectors/press.mjs web/dist/data
 
       - name: Installer lftp
         run: sudo apt-get update -qq && sudo apt-get install -y -qq lftp
@@ -95,3 +104,7 @@ jobs:
       - name: Signaler un collecteur en échec
         if: steps.weather.outcome == 'failure'
         run: echo "::warning::Le collecteur météo a échoué ; l'ancienne météo reste en ligne."
+
+      - name: Signaler le collecteur presse en échec
+        if: steps.press.outcome == 'failure'
+        run: echo "::warning::Le collecteur presse a échoué ; l'ancienne revue de presse reste en ligne."
