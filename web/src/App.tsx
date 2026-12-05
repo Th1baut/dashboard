@@ -4,6 +4,7 @@ import type { WeatherData } from './types';
 import { describeWeather } from './weatherCodes';
 import { WeatherIcon } from './components/WeatherIcon';
 import { Rolling } from './components/Rolling';
+import { Alerts } from './components/Alerts';
 import { Press } from './components/Press';
 import { Directive, Upcoming } from './components/Panel';
 
@@ -41,6 +42,7 @@ export default function App() {
       </svg>
 
       <div className="layout">
+        <Alerts />
         <header className="top">
           <div className="weather">
             <Gauge label="TEMP.">{w ? <><Rolling value={String(Math.round(w.current.temp))} />°</> : '–'}</Gauge>
