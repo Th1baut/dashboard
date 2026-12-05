@@ -50,4 +50,27 @@ architecte (Opus) · dev-front (Sonnet) · integrations (Sonnet) · relecteur (O
 ### Règles
 - Les tâches indépendantes (ex. deux collecteurs) peuvent être confiées en parallèle.
 - Ne pas appeler d'agent pour une simple question : y répondre directement.
+
+- ## Notion (backlog, boîte à idées, suivi)
+Page : https://app.notion.com/p/42dc70aa1b528132a8b4fde1084bea10 (« Dashboard maison »)
+- **Backlog** : https://app.notion.com/p/42dc70aa1b5281a8a936df6d8a82ef60 (source `collection://42dc70aa-1b52-81c9-b757-000b99cc1998`)
+- **BAI — Boîte à idées** : https://app.notion.com/p/42dc70aa1b5281cdbb0bf265c95577b0 (source `collection://42dc70aa-1b52-81e0-9499-000b2b0e8d9e`)
+- **Suivi**, ligne « Dashboard maison » : https://app.notion.com/p/42dc70aa1b52811dafdfdfc34b965cf6
+
+Accès par le serveur MCP Notion (`.mcp.json`). Si les outils Notion ne sont pas disponibles, le dire à Thibaut au lieu de deviner.
+
+### Règles du Backlog
+- **Toute nouvelle tâche est reliée à la ligne Suivi « Dashboard maison »** (propriété `Suivi`), sinon elle ne compte pas dans l'avancement.
+- Remplir : Titre, Statut, Priorité, Version, Lot, Phase, Agent, Résumé, Risque, Coût (1 à 5), Pour tester (rédigé pour Thibaut, sans jargon), Dépendances.
+- **Ordre** : numéro d'exécution (1 = en premier). Une nouvelle tâche s'insère après ses dépendances ; renuméroter les suivantes pour garder une suite continue, sans trou ni doublon.
+- Statuts : À faire → En cours (au début du travail) → Live (une fois en ligne, avec la date dans « Mise en ligne ») ; Bloqué (avec la raison dans le Résumé) ; Abandonné.
+- Échelle du coût : 1 = moins d'une demi-journée · 2 = un jour · 3 = quelques jours · 4 = une à deux semaines · 5 = davantage, ou une nouvelle surface à sécuriser.
+
+### Circuit de la BAI
+1. Thibaut ajoute une entrée (statut « Nouveau »).
+2. Claude écrit « Avis de Claude » (critique, suggestions, points à trancher sous forme de questions fermées) et le « Coût », puis passe à « Vu par Claude - À valider ».
+3. Thibaut passe à « Validé par Thibaut - À ajouter », « À rechecker par Claude » ou « Rejeté ».
+4. Si validé : Claude crée ou met à jour la tâche (règles ci-dessus), la relie dans « Tâche liée », puis passe l'entrée à « Ajouté au backlog ». Si « À rechecker » : Claude complète son avis et repasse à « Vu par Claude - À valider ».
+- Ne jamais passer soi-même une entrée à « Validé » ou « Rejeté » : c'est la décision de Thibaut.
+- Vérifier la BAI (vue « À traiter par Claude ») au début de chaque session de travail.
 - À la fin, résumer pour Thibaut en quelques lignes : ce qui a été fait, par quels agents, ce qui reste à faire de son côté (secrets à créer, fusion, test sur l'iPad).
