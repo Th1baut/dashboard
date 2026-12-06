@@ -1,0 +1,11 @@
+{
+  "lookup": { "app/620": "gid-portal2", "app/220": "gid-hl2", "app/400": "gid-portal", "app/999999": null },
+  "prices": [
+    { "id": "gid-portal2", "deals": [{ "shop": { "id": 61, "name": "Steam" }, "price": { "amount": 1.99, "currency": "EUR" }, "regular": { "amount": 9.99 }, "cut": 80, "storeLow": { "amount": 1.99 }, "expiry": "2026-12-20T18:00:00+01:00" }] },
+    { "id": "gid-hl2", "deals": [{ "shop": { "id": 61, "name": "Steam" }, "price": { "amount": 2.49, "currency": "EUR" }, "regular": { "amount": 8.19 }, "cut": 70, "storeLow": { "amount": 0.99 }, "expiry": null }] },
+    { "id": "gid-portal", "deals": [{ "shop": { "id": 61, "name": "Steam" }, "price": { "amount": 8.19 }, "regular": { "amount": 8.19 }, "cut": 0, "storeLow": { "amount": 8.19 }, "expiry": null }] }
+  ],
+  "details": {
+    "620": { "name": "Portal 2", "header_image": "https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/620/header.jpg" }
+  }
+}

@@ -64,3 +64,21 @@ export interface BlueskyData {
   windowHours: number; // 10
   posts: BlueskyPost[]; // 0 à 5, déjà classés (likes + reposts décroissants) ; rang = position + 1
 }
+
+// ---- data/steam.json : jeux de la wishlist au plus bas historique Steam (collectors/steam.mjs) ----
+export interface SteamDeal {
+  appid: number;
+  title: string;
+  url: string; // https://store.steampowered.com/app/<appid>/
+  image: string; // header_image renvoyé par Steam (CDN Steam, pas de copie sur OVH)
+  price: number; // prix actuel en euros
+  regular: number; // prix normal en euros
+  cut: number; // réduction en %
+  historyLow: number; // plus bas historique sur Steam (storeLow ITAD), en euros
+  expiry: string | null; // fin de la promo si connue (ISO)
+}
+
+export interface SteamData {
+  updatedAt: string;
+  deals: SteamDeal[]; // vide = carrousel masqué ; trié par réduction décroissante
+}

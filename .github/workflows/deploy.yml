@@ -63,6 +63,14 @@ jobs:
           BLUESKY_APP_PASSWORD: ${{ secrets.BLUESKY_APP_PASSWORD }}
         run: node collectors/bluesky.mjs web/dist/data
 
+      - name: Collecteur Steam
+        id: steam
+        continue-on-error: true
+        env:
+          STEAM_ID: ${{ secrets.STEAM_ID }}
+          ITAD_API_KEY: ${{ secrets.ITAD_API_KEY }}
+        run: node collectors/steam.mjs web/dist/data
+
       - name: Installer lftp
         run: sudo apt-get update -qq && sudo apt-get install -y -qq lftp
 
@@ -129,3 +137,7 @@ jobs:
       - name: Signaler le collecteur Bluesky en échec
         if: steps.bluesky.outcome == 'failure'
         run: echo "::warning::Le collecteur Bluesky a échoué ; l'ancien top Bluesky reste en ligne."
+
+      - name: Signaler le collecteur Steam en échec
+        if: steps.steam.outcome == 'failure'
+        run: echo "::warning::Le collecteur Steam a échoué ; les anciennes promos Steam restent en ligne."
