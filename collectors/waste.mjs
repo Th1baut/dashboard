@@ -82,7 +82,7 @@ export function toWaste(response, collecte, now = new Date(), onSecours = () => 
     if (openUntil && date <= openUntil) continue; // jour couvert par l'open data : jamais de secours en double
     for (const s of secours) {
       if (JOURS[s.jour] !== d.getUTCDay() || (s.semaines === 'paires' && !even) || (s.semaines === 'impaires' && even)) continue;
-      pickups.push({ kind: s.bac, date, from: s.de, to: s.a, ...holiday });
+      pickups.push({ kind: s.bac, date, from: s.de, to: s.a, fallback: true, ...holiday });
     }
   }
   pickups.sort((a, b) => a.date.localeCompare(b.date) || a.from.localeCompare(b.from));

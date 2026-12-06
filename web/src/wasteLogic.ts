@@ -31,7 +31,7 @@ export function wasteState(data: WasteData, now: Date): WasteState {
   const eve = next.filter((p) => p.date === tomorrow).map((p) => p.kind);
   if (eve.length) return { mode: 'tonight', kinds: eve, next: next.slice(0, 2), alert: now.getHours() >= ALERT_FROM_HOUR, date: tomorrow };
 
-  // shortcut: l'année « knownUntil + 1 » suppose que le calendrier manquant est celui de l'année suivante ; à revoir si knownUntil tombe en cours d'année
+  // shortcut: l'année « knownUntil + 1 » suppose que le calendrier manquant est celui de l'année suivante ; les règles de secours (fallback) comblent d'ordinaire le trou, donc ce cas n'arrive que sans secours ; à revoir si knownUntil tombe en cours d'année
   if (!next.length && tomorrow > data.knownUntil) return { mode: 'unknown', year: Number(data.knownUntil.slice(0, 4)) + 1, alert: false };
   return { mode: 'next', next: next.slice(0, 2), alert: false };
 }
@@ -43,8 +43,9 @@ export function wasteAlertText(data: WasteData | null, now: Date): { id: string;
   if (!s.alert) return null;
   const bins = s.kinds.map((k) => (k === 'ordures' ? 'le bac noir' : 'le bac jaune')).join(' et ');
   const id = `dechets-${s.date}-${s.kinds.join('+')}`; // la date : une fermeture ne masque pas la collecte suivante
-  if (s.mode === 'tonight') return { id, head: 'CE SOIR', text: `Sortir ${bins}` };
-  if (s.pm) return { id, head: "AUJOURD'HUI", text: `Passage ${s.slot} : ${bins}` };
-  return { id, head: 'CE MATIN', text: `${s.before ? `Passage dès ${s.from}` : 'Passage en cours'} : ${bins}` };
+  const warn = data.pickups.some((p) => p.date === s.date && p.fallback) ? ' (règle de secours, à vérifier)' : '';
+  if (s.mode === 'tonight') return { id, head: 'CE SOIR', text: `Sortir ${bins}${warn}` };
+  if (s.pm) return { id, head: "AUJOURD'HUI", text: `Passage ${s.slot} : ${bins}${warn}` };
+  return { id, head: 'CE MATIN', text: `${s.before ? `Passage dès ${s.from}` : 'Passage en cours'} : ${bins}${warn}` };
 }
 

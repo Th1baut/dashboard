@@ -72,6 +72,7 @@ test('secours : API en panne (null) → tous les jours viennent des règles de s
   assert.deepEqual(slim(d), ['2026-11-23 ordures', '2026-11-26 emballages']);
   assert.equal(d.knownUntil, '2026-12-06');
   assert.equal(jour, '2026-12-06');
+  assert.ok(d.pickups.every((p) => p.fallback === true));
 });
 
 test('secours : après knownUntil seulement, jamais de doublon avec l’open data', () => {
@@ -80,6 +81,7 @@ test('secours : après knownUntil seulement, jamais de doublon avec l’open dat
   const d = toWaste(rules(), c, new Date('2026-12-21T08:00:00Z'));
   assert.deepEqual(slim(d), ['2026-12-21 ordures', '2026-12-24 emballages', '2027-01-11 ordures']);
   assert.equal(d.knownUntil, '2027-01-11');
+  assert.deepEqual(d.pickups.map((p) => !!p.fallback), [false, false, true]); // seul le passage hors open data est marqué
   const dates = d.pickups.map((p) => p.date + p.kind);
   assert.equal(new Set(dates).size, dates.length);
   // sans jour hors open data : pas d'avertissement, knownUntil inchangé

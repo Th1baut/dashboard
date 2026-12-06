@@ -110,6 +110,7 @@ export interface WastePickup {
   date: string; // AAAA-MM-JJ, en heure de Paris
   from: string; // "05:00"
   to: string;   // "13:00"
+  fallback?: true; // calculé par les règles de secours (hors open data) : à vérifier
   holiday?: true; // jour férié français : passage théorique, à vérifier
 }
 
