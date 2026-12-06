@@ -37,7 +37,10 @@ export function Press() {
   const active = useTelex(listRef, '.press-title', key);
 
   // Tourniquet MONDE, ASI, JOURS : sinon Le Monde (bien plus prolifique) occupe tout le haut de la liste.
-  const groups = (Object.keys(SOURCES) as PressSource[]).map((src) =>
+  const labels: Record<PressSource, [string, string]> = data?.sources
+    ? Object.fromEntries(Object.entries(data.sources).map(([id, s]) => [id, [s.court, s.nom]]))
+    : SOURCES;
+  const groups = Object.keys(labels).map((src) =>
     (data?.items ?? []).filter((i) => i.source === src && /^https?:\/\//.test(i.url)).sort((x, y) => y.publishedAt.localeCompare(x.publishedAt)));
   const items = Array.from({ length: Math.max(0, ...groups.map((g) => g.length)) }, (_, n) => groups.map((g) => g[n])).flat().filter(Boolean);
   const up = data ? new Date(data.updatedAt) : null;
@@ -56,7 +59,7 @@ export function Press() {
           {items.map((it, n) => (
             <li key={it.id} className={fresh.has(it.id) ? 'press-item new' : 'press-item'}>
               <a href={it.url} target="_blank" rel="noopener noreferrer">
-                <abbr className={`press-src c ${it.source}`} title={SOURCES[it.source]?.[1]}>{SOURCES[it.source]?.[0] ?? it.source}</abbr>
+                <abbr className={`press-src c ${it.source}`} title={labels[it.source]?.[1]}>{labels[it.source]?.[0] ?? it.source.toUpperCase()}</abbr>
                 <span className={active.has(n) ? 'press-title run' : 'press-title'}>{it.title}</span>
               </a>
             </li>

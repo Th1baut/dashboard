@@ -1,4 +1,4 @@
-import { useEffect, useRef, type ReactNode } from 'react';
+import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { useNow, useJson } from './hooks';
 import type { WeatherData } from './types';
 import { describeWeather } from './weatherCodes';
@@ -9,28 +9,37 @@ import { Press } from './components/Press';
 import { Bluesky } from './components/Bluesky';
 import { Steam } from './components/Steam';
 import { wasteAlertText } from './wasteLogic';
-import type { WasteData } from './types';
+import type { WasteData, ReglagesData } from './types';
+import { Reglages } from './components/Reglages';
 import { Directive } from './components/Panel';
 import { Projects } from './components/Projects';
 import { isStale, staleLabel, STALE_FAST_H } from './stale';
-import { modeFor, forcedMode, MODE_LABEL } from './modes';
+import { modeFor, forcedMode, validHours, MODE_LABEL } from './modes';
 
 const pad = (n: number) => String(n).padStart(2, '0');
 const hm = (iso: string) => iso.slice(11, 16);
 
 const SLIDE_MS = 900; // glissé entre deux modes
+const SETTINGS_TIMEOUT_MS = 3 * 60 * 1000; // écran mural : retour auto à l'accueil
 
 export default function App() {
   const now = useNow();
   const { data: w, error } = useJson<WeatherData>('data/weather.json', 10 * 60 * 1000);
 
   const { data: waste } = useJson<WasteData>('data/waste.json', 30 * 60 * 1000);
+  const { data: reg, error: regError } = useJson<ReglagesData>('data/reglages.json', 30 * 60 * 1000);
+  const [page, setPage] = useState<'accueil' | 'reglages'>('accueil');
+  useEffect(() => {
+    if (page === 'accueil') return;
+    const id = setTimeout(() => setPage('accueil'), SETTINGS_TIMEOUT_MS);
+    return () => clearTimeout(id);
+  }, [page]);
   const cur = w ? describeWeather(w.current.code) : null;
   const tom = w ? describeWeather(w.tomorrow.code) : null;
   const updated = w ? new Date(w.updatedAt) : null;
 
   const forced = forcedMode(window.location.search);
-  const mode = forced ?? modeFor(now.getHours());
+  const mode = forced ?? modeFor(now.getHours(), validHours(reg?.modes));
   const evening = mode === 'soir';
   const wd = w && (evening ? w.tomorrow : w.today); // le soir, demain passe au premier plan
   const gridRef = useRef<HTMLElement>(null);
@@ -108,15 +117,19 @@ export default function App() {
           </div>
 
           <nav className="tabs" aria-label="Onglets">
-            <a href="./" className="tab active" aria-label="Accueil" aria-current="page">
+            <button className={page === 'accueil' ? 'tab active' : 'tab'} aria-label="Accueil" aria-current={page === 'accueil' ? 'page' : undefined} onClick={() => setPage('accueil')}>
               <svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z" /></svg>
-            </a>
+            </button>
             <button className="tab" disabled aria-label="Courses et repas (bientôt)" title="Courses & repas — arrive avec le NAS">
               <svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M3 6h18l-2 11H5z" /><path d="M8 6l2-3M16 6l-2-3" /></svg>
+            </button>
+            <button className={page === 'reglages' ? 'tab active' : 'tab'} aria-label="Réglages" aria-current={page === 'reglages' ? 'page' : undefined} onClick={() => setPage(page === 'reglages' ? 'accueil' : 'reglages')}>
+              <svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><circle cx="12" cy="12" r="3" /><circle cx="12" cy="12" r="7" /><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1L7 17M17 7l2.1-2.1" /></svg>
             </button>
           </nav>
         </header>
 
+        {page === 'reglages' ? <Reglages data={reg} error={regError} mode={mode} /> : (
         <main className="grid pagein" ref={gridRef}>
           <div className="col">
             <Press />
@@ -136,6 +149,7 @@ export default function App() {
             </section>
           </div>
         </main>
+        )}
 
         <footer className="foot">
           <span className="c">

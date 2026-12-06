@@ -13,6 +13,16 @@ test('bornes des modes', () => {
   assert.equal(at(18, 0), 'soir');
   assert.equal(modeFor(0), 'soir');
 });
+test('heures personnalisées, repli si incohérentes', () => {
+  const h = { matin: 6, journee: 13, soir: 20 };
+  assert.equal(modeFor(5, h), 'soir');
+  assert.equal(modeFor(6, h), 'matin');
+  assert.equal(modeFor(13, h), 'journee');
+  assert.equal(modeFor(19, h), 'journee');
+  assert.equal(modeFor(20, h), 'soir');
+  assert.equal(modeFor(5, { matin: 12, journee: 5, soir: 18 }), 'matin'); // incohérent : constantes
+  assert.equal(modeFor(5, null), 'matin');
+});
 test('?mode= force le mode, le reste est ignoré', () => {
   assert.equal(forcedMode('?mode=soir'), 'soir');
   assert.equal(forcedMode('?x=1&mode=journee'), 'journee');

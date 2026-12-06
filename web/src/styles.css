@@ -252,3 +252,14 @@ a { color: var(--blue); text-decoration: none; }
 }
 .mode-journee .projects { gap: 4px; } /* Projets en grand tient à 1180×820 avec Steam et NAS */
 @media (min-width: 901px) { .mode-journee .proj-repo:nth-child(n+2) { display: none; } } /* un seul dépôt en journée : sinon la colonne déborde */
+
+/* ---------- Page Réglages (lecture seule) ---------- */
+.reglages { flex: 1; min-height: 0; overflow: auto; gap: 12px; color: var(--ink); }
+.reglages-cols { display: grid; grid-template-columns: 1fr 1fr; gap: 16px 24px; }
+.reglages section { display: flex; flex-direction: column; gap: 8px; }
+.reglages p { font-size: 17px; }
+.reglages ul { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 8px; font-size: 17px; line-height: 1.45; }
+.reglages li.cur { background: #1F5F8F1A; border-left: 4px solid var(--blue); padding-left: 8px; }
+.reglages .muted { color: var(--ink-soft); }
+.reglages-foot { font-size: 14px !important; }
+@media (max-width: 900px) { .reglages-cols { grid-template-columns: 1fr; } }

@@ -6,9 +6,19 @@ export const EVENING_FROM_HOUR = 18; // soir 18 h – 5 h
 export type Mode = 'matin' | 'journee' | 'soir';
 export const MODE_LABEL: Record<Mode, string> = { matin: 'MATIN', journee: 'JOURNÉE', soir: 'SOIR' };
 
-export function modeFor(hour: number): Mode {
-  if (hour >= EVENING_FROM_HOUR || hour < MORNING_FROM_HOUR) return 'soir';
-  return hour >= AFTERNOON_FROM_HOUR ? 'journee' : 'matin';
+export interface ModeHours { matin: number; journee: number; soir: number }
+export const DEFAULT_HOURS: ModeHours = { matin: MORNING_FROM_HOUR, journee: AFTERNOON_FROM_HOUR, soir: EVENING_FROM_HOUR };
+
+/** Heures de début reçues des réglages ; incohérentes (ou absentes) : constantes par défaut. */
+export function validHours(h?: ModeHours | null): ModeHours {
+  const ok = h && [h.matin, h.journee, h.soir].every((n) => Number.isInteger(n) && n >= 0 && n <= 23) && h.matin < h.journee && h.journee < h.soir;
+  return ok ? h : DEFAULT_HOURS;
+}
+
+export function modeFor(hour: number, heures?: ModeHours | null): Mode {
+  const h = validHours(heures);
+  if (hour >= h.soir || hour < h.matin) return 'soir';
+  return hour >= h.journee ? 'journee' : 'matin';
 }
 
 /** `?mode=soir` dans l'adresse force le mode ; toute autre valeur est ignorée. */

@@ -4,8 +4,16 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { toWaste, isoWeek, isHoliday } from './waste.mjs';
 
+const COLLECTE = {
+  secteur: 'Aytré',
+  joursAffiches: 14,
+  secours: [
+    { bac: 'ordures', jour: 'lundi', semaines: 'paires', de: '05:00', a: '13:00' },
+    { bac: 'emballages', jour: 'jeudi', semaines: 'paires', de: '13:00', a: '19:00' }
+  ]
+};
 const rules = () => JSON.parse(readFileSync(new URL('./fixtures/waste-aytre.json', import.meta.url), 'utf8'));
-const run = (iso) => toWaste(rules(), new Date(iso));
+const run = (iso) => toWaste(rules(), COLLECTE, new Date(iso));
 const slim = (d) => d.pickups.map((p) => `${p.date} ${p.kind}${p.holiday ? ' férié' : ''}`);
 
 test('parité : semaine du lundi 23/11/2026 = paire (48), lundi 7/12 = paire (50), 30/11 = impaire', () => {
@@ -37,7 +45,7 @@ test('passage au 1er janvier : rien après le 31/12 (pas de règles 2027), known
   const d = run('2026-12-21T08:00:00Z');
   assert.deepEqual(slim(d), ['2026-12-21 ordures', '2026-12-24 emballages']);
   assert.ok(d.pickups.every((p) => p.date <= '2026-12-31'));
-  assert.equal(d.knownUntil, '2026-12-31');
+  assert.equal(d.knownUntil, '2027-01-03'); // fenêtre de 14 jours : le secours couvre jusqu'au 03/01, sans passage ce jour-là
 });
 
 test('jour férié : Ascension (jeudi 14/05) et lundi de Pentecôte (25/05) tombent sur une collecte, marqués holiday', () => {
@@ -52,8 +60,30 @@ test('fuseau : 23 h 30 UTC le dimanche 22/11 = déjà lundi 23/11 à Paris', () 
 });
 
 test('aucune règle Aytré : erreur ; règle illisible : erreur', () => {
-  assert.throws(() => toWaste({ records: [] }), /aucune règle/);
+  assert.throws(() => toWaste({ records: [] }, COLLECTE), /aucune règle/);
   const r = rules();
   r.records[0].fields.jour = 'Funday';
-  assert.throws(() => toWaste(r), /illisible/);
+  assert.throws(() => toWaste(r, COLLECTE), /illisible/);
+});
+
+test('secours : API en panne (null) → tous les jours viennent des règles de secours, avertissement', () => {
+  let jour;
+  const d = toWaste(null, COLLECTE, new Date('2026-11-23T08:00:00Z'), (j) => (jour = j));
+  assert.deepEqual(slim(d), ['2026-11-23 ordures', '2026-11-26 emballages']);
+  assert.equal(d.knownUntil, '2026-12-06');
+  assert.equal(jour, '2026-12-06');
+});
+
+test('secours : après knownUntil seulement, jamais de doublon avec l’open data', () => {
+  // 2027-01-04 (lundi, semaine 1 impaire) puis lundi 11/01 (semaine 2 paire) : le secours ne joue qu'après le 31/12.
+  const c = { ...COLLECTE, joursAffiches: 22 };
+  const d = toWaste(rules(), c, new Date('2026-12-21T08:00:00Z'));
+  assert.deepEqual(slim(d), ['2026-12-21 ordures', '2026-12-24 emballages', '2027-01-11 ordures']);
+  assert.equal(d.knownUntil, '2027-01-11');
+  const dates = d.pickups.map((p) => p.date + p.kind);
+  assert.equal(new Set(dates).size, dates.length);
+  // sans jour hors open data : pas d'avertissement, knownUntil inchangé
+  let appele = false;
+  assert.equal(toWaste(rules(), COLLECTE, new Date('2026-11-23T08:00:00Z'), () => (appele = true)).knownUntil, '2026-12-31');
+  assert.equal(appele, false);
 });

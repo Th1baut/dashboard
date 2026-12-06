@@ -1,4 +1,5 @@
-// Collecteur Bluesky : top 5 des comptes suivis + top 5 du fil « abonnements » sur 10 h → <sortie>/bluesky.json
+// Collecteur Bluesky : top des comptes suivis + top du fil « abonnements » → <sortie>/bluesky.json
+// Fenêtre, taille du top et comptes prioritaires : config/reglages.json, clé bluesky.
 // Doc : https://docs.bsky.app/docs/api/app-bsky-feed-get-timeline
 //       https://docs.bsky.app/docs/api/com-atproto-server-create-session
 //       https://docs.bsky.app/docs/advanced-guides/rate-limits (createSession : 30/5 min, 300/jour)
@@ -8,13 +9,12 @@
 import { mkdir, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { pathToFileURL } from 'node:url';
+import { lireReglages } from './reglages.mjs';
 
 const OUT_DIR = process.argv[2] ?? 'web/dist/data';
 const API = 'https://bsky.social/xrpc';
 const UA = 'dashboard-maison (affichage personnel)';
-const WINDOW_HOURS = 10;
 const MAX_PAGES = 10;
-const TOP = 5;
 const TEXT_MAX = 300;
 // Étiquettes de modération écartées ; « gore » est l'ancien nom (remplacé par graphic-media) mais encore présent sur d'anciens posts.
 const LABELS_EXCLUS = ['porn', 'sexual', 'nudity', 'graphic-media', 'gore'];
@@ -27,18 +27,19 @@ const postDate = (post) => new Date(post.record?.createdAt ?? post.indexedAt).ge
 export const feedSortDate = (item) => new Date(item.reason?.indexedAt ?? item.post?.indexedAt).getTime();
 
 /** Arrêt de la pagination : plus de page suivante, ou dernière entrée (date d'apparition) hors fenêtre. */
-export function shouldStop(page, now = new Date()) {
+export function shouldStop(page, fenetreHeures, now = new Date()) {
   const last = page.feed?.at(-1);
-  return !page.cursor || !last || feedSortDate(last) < now.getTime() - WINDOW_HOURS * 3600e3;
+  return !page.cursor || !last || feedSortDate(last) < now.getTime() - fenetreHeures * 3600e3;
 }
 
 /**
  * feed : éléments de getTimeline (toutes pages concaténées). Republications gardées (réponse 3 du plan).
+ * reglages : { fenetreHeures, top, prioritaires } (clé bluesky des réglages).
  * selfDid : did du titulaire du compte ; ses propres posts sont exclus (sinon son identité fuit dans le JSON).
  */
-export function toBluesky(feed, now = new Date(), selfDid) {
+export function toBluesky(feed, { fenetreHeures, top, prioritaires }, now = new Date(), selfDid) {
   if (!Array.isArray(feed)) throw new Error('fil illisible (feed absent)');
-  const cutoff = now.getTime() - WINDOW_HOURS * 3600e3;
+  const cutoff = now.getTime() - fenetreHeures * 3600e3;
   const seen = new Set();
   const followedUris = new Set();
   const posts = [];
@@ -65,10 +66,18 @@ export function toBluesky(feed, now = new Date(), selfDid) {
     });
   }
   posts.sort((a, b) => b.likes + b.reposts - (a.likes + a.reposts) || b.createdAt.localeCompare(a.createdAt));
-  // followed : auteurs suivis seulement ; posts : top général, sans les posts déjà dans followed.
-  const followed = posts.filter((p) => followedUris.has(p.uri)).slice(0, TOP);
+  // Comptes prioritaires : leur meilleur post de la fenêtre (posts est déjà classé) passe en tête de followed.
+  const prio = new Set(prioritaires.map((h) => h.toLowerCase()));
+  const best = new Map();
+  for (const p of posts) {
+    const h = p.authorHandle.toLowerCase();
+    if (prio.has(h) && !best.has(h)) best.set(h, p);
+  }
+  const first = new Set([...best.values()].map((p) => p.uri));
+  // followed : prioritaires puis auteurs suivis ; posts : top général, sans les posts déjà dans followed.
+  const followed = [...posts.filter((p) => first.has(p.uri)), ...posts.filter((p) => followedUris.has(p.uri) && !first.has(p.uri))].slice(0, top);
   const shown = new Set(followed.map((p) => p.uri));
-  return { updatedAt: now.toISOString(), windowHours: WINDOW_HOURS, followed, posts: posts.filter((p) => !shown.has(p.uri)).slice(0, TOP) };
+  return { updatedAt: now.toISOString(), windowHours: fenetreHeures, top, followed, posts: posts.filter((p) => !shown.has(p.uri)).slice(0, top) };
 }
 
 async function getJson(url, init = {}) {
@@ -78,6 +87,7 @@ async function getJson(url, init = {}) {
 }
 
 async function main() {
+  const reglages = lireReglages().bluesky;
   const identifier = process.env.BLUESKY_HANDLE;
   const password = process.env.BLUESKY_APP_PASSWORD;
   if (!identifier || !password) throw new Error('variables BLUESKY_HANDLE et BLUESKY_APP_PASSWORD requises');
@@ -99,10 +109,10 @@ async function main() {
     if (!Array.isArray(res.feed)) throw new Error('page du fil illisible');
     feed.push(...res.feed);
     cursor = res.cursor;
-    if (shouldStop(res)) break;
+    if (shouldStop(res, reglages.fenetreHeures)) break;
   }
 
-  const data = toBluesky(feed, new Date(), session.did);
+  const data = toBluesky(feed, reglages, new Date(), session.did);
   await mkdir(OUT_DIR, { recursive: true });
   await writeFile(join(OUT_DIR, 'bluesky.json'), JSON.stringify(data, null, 2));
   console.log(`bluesky.json écrit (${data.posts.length} post(s))`);

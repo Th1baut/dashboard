@@ -1,24 +1,15 @@
 // Collecteur revue de presse : flux RSS publics (sans clé) → <sortie>/press.json
-// Sources (docs/plans/V0.2.md §2.1 à 2.3) :
-//   Le Monde « À la une » https://www.lemonde.fr/rss/une.xml
-//   Arrêt sur images      https://api.arretsurimages.net/api/public/rss/all-content
-//   Les Jours             https://lesjours.fr/rss.xml
+// Journaux (nom, flux, plafond) : config/reglages.json, clé presse.journaux (docs/plans/V0.3-reglages.md).
 // Usage : node collectors/press.mjs <dossier-de-sortie>
 // Un appel par flux et par exécution. On ne publie que titre, lien, date.
 
 import { mkdir, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { pathToFileURL } from 'node:url';
+import { lireReglages } from './reglages.mjs';
 
 const OUT_DIR = process.argv[2] ?? 'web/dist/data';
 const MAX_ITEMS = 15;
-const MAX_LEMONDE = 8; // réponse de Thibaut : laisser de la place aux deux autres sources
-
-export const FEEDS = {
-  lemonde: 'https://www.lemonde.fr/rss/une.xml',
-  asi: 'https://api.arretsurimages.net/api/public/rss/all-content',
-  lesjours: 'https://lesjours.fr/rss.xml'
-};
 
 const ENTITIES = { amp: '&', lt: '<', gt: '>', quot: '"', apos: "'", nbsp: ' ', laquo: '«', raquo: '»', hellip: '…', rsquo: '’', lsquo: '‘', ndash: '–', mdash: '—' };
 
@@ -66,23 +57,25 @@ function parseFeed(xml, source, now) {
   return items;
 }
 
-/** xmlParSource : { lemonde?: string, asi?: string, lesjours?: string } (XML brut des flux disponibles). */
-export function toPress(xmlParSource, now = new Date()) {
+/** xmlParSource : { <id du journal>: XML brut } (flux disponibles) ; journaux : presse.journaux des réglages. */
+export function toPress(xmlParSource, journaux, now = new Date()) {
   const all = Object.entries(xmlParSource).flatMap(([source, xml]) => parseFeed(xml, source, now));
   all.sort((a, b) => b.publishedAt.localeCompare(a.publishedAt));
   const seen = new Set();
   const items = [];
-  let lemonde = 0;
+  const max = Object.fromEntries(journaux.filter((j) => j.max).map((j) => [j.id, j.max]));
+  const compte = {};
   for (const it of all) {
     if (items.length >= MAX_ITEMS) break;
     if (seen.has(it.id) || seen.has(it.url)) continue;
-    if (it.source === 'lemonde' && lemonde >= MAX_LEMONDE) continue;
+    if ((compte[it.source] ?? 0) >= (max[it.source] ?? Infinity)) continue;
     seen.add(it.id);
     seen.add(it.url);
-    if (it.source === 'lemonde') lemonde++;
+    compte[it.source] = (compte[it.source] ?? 0) + 1;
     items.push(it);
   }
-  return { updatedAt: now.toISOString(), items };
+  const sources = Object.fromEntries(journaux.map((j) => [j.id, { nom: j.nom, court: j.court }]));
+  return { updatedAt: now.toISOString(), sources, items };
 }
 
 async function fetchFeed(url) {
@@ -95,14 +88,15 @@ async function fetchFeed(url) {
 }
 
 async function main() {
+  const { journaux } = lireReglages().presse;
   const xml = {};
   const echecs = [];
   await Promise.all(
-    Object.entries(FEEDS).map(async ([source, url]) => {
+    journaux.map(async ({ id: source, url }) => {
       try {
         const texte = await fetchFeed(url);
         // 200 mais rien de lisible (page anti-robots…) : échec de la source.
-        if (toPress({ [source]: texte }).items.length === 0) throw new Error('aucun article lisible');
+        if (toPress({ [source]: texte }, journaux).items.length === 0) throw new Error('aucun article lisible');
         xml[source] = texte;
       } catch (err) {
         echecs.push(source);
@@ -110,8 +104,8 @@ async function main() {
       }
     })
   );
-  if (echecs.length === Object.keys(FEEDS).length) throw new Error('les trois flux ont échoué');
-  const data = toPress(xml);
+  if (echecs.length === journaux.length) throw new Error('tous les flux ont échoué');
+  const data = toPress(xml, journaux);
   if (data.items.length === 0) throw new Error('aucun article lisible dans les flux');
   await mkdir(OUT_DIR, { recursive: true });
   await writeFile(join(OUT_DIR, 'press.json'), JSON.stringify(data, null, 2));

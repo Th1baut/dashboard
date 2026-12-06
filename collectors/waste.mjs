@@ -2,20 +2,21 @@
 // Doc : https://opendata.agglo-larochelle.fr/visualisation/information/?id=dechet_-_secteur_de_collecte
 //       https://www.data.gouv.fr/datasets/dechet-secteur-de-collecte (Licence Ouverte, sans clé ni compte)
 // Usage : node collectors/waste.mjs <dossier-de-sortie>
+// Secteur, jours affichés et règles de secours : config/reglages.json, clé collecte.
 // Un seul appel par exécution. Aucune adresse : le secteur est celui de toute la commune.
 
 import { mkdir, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { pathToFileURL } from 'node:url';
+import { lireReglages } from './reglages.mjs';
 
 const OUT_DIR = process.argv[2] ?? 'web/dist/data';
 const UA = 'dashboard-maison (affichage personnel)';
-const SECTOR = 'Aytré'; // réglage : déplacé plus tard dans config/reglages.json
-const DAYS_AHEAD = 14; // réglage : idem (aujourd'hui compris)
 const TZ = 'Europe/Paris'; // le serveur tourne en UTC
-const URL_API =
+const urlApi = (secteur) =>
   'https://opendata.agglo-larochelle.fr/d4c/api/records/1.0/search/?dataset=dechet_-_secteur_de_collecte' +
-  `&q=${encodeURIComponent(SECTOR)}&rows=50&fields=collecte_type,secteur_id,secteur_nom,periode_debut,periode_fin,periode_nom,jour,semaine_parite,heure_debut,heure_fin`;
+  `&q=${encodeURIComponent(secteur)}&rows=50&fields=collecte_type,secteur_id,secteur_nom,periode_debut,periode_fin,periode_nom,jour,semaine_parite,heure_debut,heure_fin`;
+const JOURS = { dimanche: 0, lundi: 1, mardi: 2, mercredi: 3, jeudi: 4, vendredi: 5, samedi: 6 };
 
 const KINDS = { 'Ordures ménagères': 'ordures', 'Emballages recyclables': 'emballages' };
 const WEEKDAYS = { Dimanche: 0, Lundi: 1, Mardi: 2, Mercredi: 3, Jeudi: 4, Vendredi: 5, Samedi: 6 };
@@ -52,35 +53,56 @@ export function isHoliday(d) {
   return [1, 39, 50].some((n) => iso(addDays(p, n)) === s); // lundi de Pâques, Ascension, lundi de Pentecôte
 }
 
-/** response : JSON de l'API des records (recherche « Aytré »). Lève une erreur si aucune règle du secteur. */
-export function toWaste(response, now = new Date()) {
-  const rules = (response?.records ?? []).map((r) => r.fields).filter((f) => f?.secteur_nom === SECTOR);
-  if (rules.length === 0) throw new Error(`aucune règle de collecte pour le secteur ${SECTOR}`);
+/**
+ * response : JSON de l'API des records (recherche du secteur), ou null si l'API est en panne.
+ * collecte : clé collecte des réglages. Les règles de secours ne servent que pour les jours que l'open data ne couvre pas.
+ * onSecours(dernierJour) est appelée si des jours sont calculés avec le secours.
+ */
+export function toWaste(response, collecte, now = new Date(), onSecours = () => {}) {
+  const { secteur, joursAffiches, secours } = collecte;
+  const rules = (response?.records ?? []).map((r) => r.fields).filter((f) => f?.secteur_nom === secteur);
+  if (response && rules.length === 0) throw new Error(`aucune règle de collecte pour le secteur ${secteur}`);
   for (const f of rules) {
     if (!KINDS[f.collecte_type] || !(f.jour in WEEKDAYS) || !['Paire', 'Impaire', 'Les deux'].includes(f.semaine_parite) || !f.periode_debut || !f.periode_fin || !f.heure_debut || !f.heure_fin) {
       throw new Error(`règle illisible : ${JSON.stringify(f)}`);
     }
   }
+  const openUntil = rules.map((f) => f.periode_fin).sort().at(-1); // undefined si API en panne : tout est à calculer en secours
   const today = parisToday(now);
   const pickups = [];
-  for (let i = 0; i < DAYS_AHEAD; i++) {
+  for (let i = 0; i < joursAffiches; i++) {
     const d = addDays(today, i), date = iso(d), even = isoWeek(d) % 2 === 0;
+    const holiday = isHoliday(d) && { holiday: true };
     for (const f of rules) {
       if (WEEKDAYS[f.jour] !== d.getUTCDay() || date < f.periode_debut || date > f.periode_fin) continue;
       if (f.semaine_parite === 'Paire' && !even) continue;
       if (f.semaine_parite === 'Impaire' && even) continue;
-      pickups.push({ kind: KINDS[f.collecte_type], date, from: f.heure_debut.slice(0, 5), to: f.heure_fin.slice(0, 5), ...(isHoliday(d) && { holiday: true }) });
+      pickups.push({ kind: KINDS[f.collecte_type], date, from: f.heure_debut.slice(0, 5), to: f.heure_fin.slice(0, 5), ...holiday });
+    }
+    if (openUntil && date <= openUntil) continue; // jour couvert par l'open data : jamais de secours en double
+    for (const s of secours) {
+      if (JOURS[s.jour] !== d.getUTCDay() || (s.semaines === 'paires' && !even) || (s.semaines === 'impaires' && even)) continue;
+      pickups.push({ kind: s.bac, date, from: s.de, to: s.a, ...holiday });
     }
   }
   pickups.sort((a, b) => a.date.localeCompare(b.date) || a.from.localeCompare(b.from));
-  const knownUntil = rules.map((f) => f.periode_fin).sort().at(-1);
-  return { updatedAt: now.toISOString(), sector: SECTOR, pickups, knownUntil };
+  const lastDay = iso(addDays(today, joursAffiches - 1));
+  const usedSecours = !openUntil || lastDay > openUntil;
+  if (usedSecours) onSecours(lastDay);
+  return { updatedAt: now.toISOString(), sector: secteur, pickups, knownUntil: usedSecours ? lastDay : openUntil };
 }
 
 async function main() {
-  const res = await fetch(URL_API, { headers: { 'User-Agent': UA, Accept: 'application/json' }, signal: AbortSignal.timeout(20000) });
-  if (!res.ok) throw new Error(`réponse ${res.status} de ${new URL(URL_API).host}`);
-  const data = toWaste(await res.json());
+  const collecte = lireReglages().collecte;
+  let response = null;
+  try {
+    const res = await fetch(urlApi(collecte.secteur), { headers: { 'User-Agent': UA, Accept: 'application/json' }, signal: AbortSignal.timeout(20000) });
+    if (!res.ok) throw new Error(`réponse ${res.status}`);
+    response = await res.json();
+  } catch (err) {
+    console.log(`::warning::API open data indisponible (${err.message}) : règles de secours des réglages`);
+  }
+  const data = toWaste(response, collecte, new Date(), (jour) => console.log(`::warning::règles de secours utilisées jusqu'au ${jour} (non couvert par l'open data)`));
   await mkdir(OUT_DIR, { recursive: true });
   await writeFile(join(OUT_DIR, 'waste.json'), JSON.stringify(data, null, 2));
   console.log(`waste.json écrit (${data.pickups.length} passage(s), règles connues jusqu'au ${data.knownUntil})`);

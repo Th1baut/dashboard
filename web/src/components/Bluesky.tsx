@@ -52,7 +52,7 @@ export function Bluesky() {
 
   return (
     <section className="panel panel-dark bsky" aria-label="Bluesky, top 5">
-      <Directive stale={data && isStale(data.updatedAt, now, STALE_FAST_H) ? staleLabel(data.updatedAt) : null}>BLUESKY · TOP 5</Directive>
+      <Directive stale={data && isStale(data.updatedAt, now, STALE_FAST_H) ? staleLabel(data.updatedAt) : null}>BLUESKY · TOP {data?.top ?? 5}</Directive>
       <div className="panel-head">
         <span className="c bsky-sub"><span className={error ? 'live off' : 'live'} />{label}</span>
         <span className="c bsky-sub">{data ? `${data.windowHours} DERNIÈRES HEURES` : 'ABONNEMENTS'}</span>

@@ -10,7 +10,7 @@ export interface WeatherData {
 }
 
 // ---- data/press.json : revue de presse (collectors/press.mjs) ----
-export type PressSource = 'lemonde' | 'asi' | 'lesjours';
+export type PressSource = string; // id d'un journal de config/reglages.json
 
 export interface PressItem {
   id: string; // guid du flux, ou URL nettoyée : sert à repérer les nouveaux titres
@@ -22,6 +22,7 @@ export interface PressItem {
 
 export interface PressData {
   updatedAt: string;
+  sources?: Record<string, { nom: string; court: string }>; // libellés par id (absent des anciens JSON : afficher l'id en majuscules)
   items: PressItem[]; // du plus récent au plus ancien, sans doublon, 15 au maximum
 }
 
@@ -62,6 +63,7 @@ export interface BlueskyPost {
 export interface BlueskyData {
   updatedAt: string;
   windowHours: number; // 10
+  top?: number; // taille du classement (réglage bluesky), absent des anciens JSON : 5
   followed?: BlueskyPost[]; // 0 à 5, auteurs suivis seulement, même classement (absent des anciens JSON)
   posts: BlueskyPost[]; // 0 à 5, déjà classés (likes + reposts décroissants), sans les posts de followed ; rang = position + 1
 }
@@ -115,7 +117,7 @@ export interface WasteData {
   updatedAt: string;
   sector: string;          // "Aytré" : secteur de toute la commune, jamais d'adresse
   pickups: WastePickup[];  // passages des 14 prochains jours (aujourd'hui compris), triés par date puis heure
-  knownUntil: string;      // AAAA-MM-JJ : dernier jour couvert par les règles publiées ; au-delà, inconnu
+  knownUntil: string;      // AAAA-MM-JJ : dernier jour calculé (open data, puis règles de secours) ; au-delà, inconnu
 }
 
 // ---- data/notion.json : prochaines tâches du Backlog « Dashboard maison » (collectors/notion.mjs) ----
@@ -136,4 +138,31 @@ export interface NotionData {
   done: number;       // tâches Live
   total: number;      // toutes les tâches sauf Abandonné
   blocked: number;    // tâches Bloqué
+}
+
+// ---- data/reglages.json : copie de config/reglages.json (collectors/reglages.mjs) ----
+export type Jour = 'lundi' | 'mardi' | 'mercredi' | 'jeudi' | 'vendredi' | 'samedi' | 'dimanche';
+
+export interface Journal {
+  id: string;     // minuscules, chiffres, tirets ; sert aussi de classe CSS (couleur)
+  nom: string;    // "Le Monde"
+  court: string;  // "MONDE", étiquette dans la revue de presse
+  url: string;    // flux RSS en https
+  max?: number;   // plafond de titres pour ce journal
+}
+
+export interface ReglesSecours {
+  bac: WasteKind;
+  jour: Jour;
+  semaines: 'paires' | 'impaires' | 'toutes'; // semaine ISO, comme l'open data
+  de: string;     // "05:00"
+  a: string;      // "13:00"
+}
+
+export interface ReglagesData {
+  updatedAt: string;
+  presse: { journaux: Journal[] };
+  bluesky: { fenetreHeures: number; top: number; prioritaires: string[] };
+  modes: { matin: number; journee: number; soir: number }; // heures de début, 0 à 23
+  collecte: { secteur: string; joursAffiches: number; secours: ReglesSecours[] };
 }

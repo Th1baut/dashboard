@@ -1,0 +1,19 @@
+{
+  "presse": {
+    "journaux": [
+      { "id": "lemonde", "nom": "Le Monde", "court": "MONDE", "url": "https://www.lemonde.fr/rss/une.xml", "max": 8 },
+      { "id": "asi", "nom": "Arrêt sur images", "court": "ASI", "url": "https://api.arretsurimages.net/api/public/rss/all-content" },
+      { "id": "lesjours", "nom": "Les Jours", "court": "JOURS", "url": "https://lesjours.fr/rss.xml" }
+    ]
+  },
+  "bluesky": { "fenetreHeures": 10, "top": 5, "prioritaires": [] },
+  "modes": { "matin": 5, "journee": 12, "soir": 18 },
+  "collecte": {
+    "secteur": "Aytré",
+    "joursAffiches": 14,
+    "secours": [
+      { "bac": "ordures", "jour": "lundi", "semaines": "paires", "de": "05:00", "a": "13:00" },
+      { "bac": "emballages", "jour": "jeudi", "semaines": "paires", "de": "13:00", "a": "19:00" }
+    ]
+  }
+}
