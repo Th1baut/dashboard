@@ -184,3 +184,23 @@ a { color: var(--blue); text-decoration: none; }
 .alerts-close { flex: none; width: 44px; height: 44px; display: grid; place-items: center; background: transparent; border: 0; border-radius: 50%; color: inherit; cursor: pointer; }
 .alerts-close:hover, .alerts-close:focus-visible { background: #0000002E; }
 @keyframes alerts-in { from { opacity: 0; transform: translateY(18px); } to { opacity: 1; transform: none; } }
+
+/* ---------- Carrousel Steam ---------- */
+.steam { display: flex; flex-direction: column; gap: 6px; flex: none; }
+.steam-view { overflow: hidden; background: var(--slate); color: #F3EEE8; }
+.steam-track { display: flex; list-style: none; margin: 0; padding: 0; transition: transform 700ms cubic-bezier(.2, .7, .2, 1); }
+.steam-slide { flex: 0 0 100%; min-width: 0; }
+.steam-slide a { display: flex; align-items: center; gap: 12px; min-height: 64px; padding: 8px; color: inherit; text-decoration: none; }
+.steam-slide a:hover, .steam-slide a:focus-visible { background: #FFFFFF12; }
+.steam-slide img { flex: none; width: 120px; aspect-ratio: 460 / 215; object-fit: cover; background: #FFFFFF14; }
+.steam-body { min-width: 0; flex: 1; display: flex; flex-direction: column; gap: 2px; }
+.steam-title { font-size: 15px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.steam-price { display: flex; flex-wrap: wrap; align-items: baseline; gap: 8px; font-size: 18px; }
+.steam-price s { font-size: 14px; color: #C9D2D8; }
+.steam-cut { color: #E8895A; }
+.steam-low { font-size: 12px; letter-spacing: .1em; color: #C9D2D8; }
+.steam-dots { display: flex; justify-content: center; }
+.steam-dots button { width: 44px; height: 44px; padding: 0; border: 0; background: none; cursor: pointer; display: flex; align-items: center; justify-content: center; }
+.steam-dots span { width: 24px; height: 4px; background: #6A574B; transition: background-color 400ms ease, width 400ms ease; }
+.steam-dots .on span { width: 36px; background: var(--orange); }
+.steam-dots button:focus-visible { outline: 2px solid var(--blue); outline-offset: -4px; }

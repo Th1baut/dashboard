@@ -7,6 +7,7 @@ import { Rolling } from './components/Rolling';
 import { Alerts } from './components/Alerts';
 import { Press } from './components/Press';
 import { Bluesky } from './components/Bluesky';
+import { Steam } from './components/Steam';
 import { Directive } from './components/Panel';
 
 const pad = (n: number) => String(n).padStart(2, '0');
@@ -107,6 +108,7 @@ export default function App() {
           <div className="col">
             <Directive>PROJETS · PROCHAINE TÂCHE</Directive>
             <div className="placeholder">Tâches Notion et activité GitHub (V0.3).</div>
+            <Steam />
             <section className="panel panel-dark nas">
               <div className="panel-head"><h2 className="c">NAS · STOCKAGE</h2><span className="c tag">V0.4</span></div>
               <div className="gauge-bar" aria-hidden="true"><div className="gauge-scale" /></div>
