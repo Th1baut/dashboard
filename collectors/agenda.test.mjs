@@ -100,3 +100,12 @@ test('même événement dans deux liens : une seule fois', () => {
   const ics = cal(WEEKLY);
   assert.equal(toAgenda([{ cal: 'perso', texts: [ics, ics] }], [], new Date('2026-12-06T10:00:00Z')).events.length, 1);
 });
+
+test('deux calendriers : tri commun et missing', () => {
+  const d = toAgenda([
+    { cal: 'perso', texts: [cal('UID:p\r\nSUMMARY:Tard\r\nDTSTART:20261206T170000Z')] },
+    { cal: 'enfant', texts: [cal('UID:e\r\nSUMMARY:Tôt\r\nDTSTART:20261206T080000Z')] },
+  ], ['enfant'], new Date('2026-12-06T07:00:00Z'));
+  assert.deepEqual(d.events.map((e) => e.cal), ['enfant', 'perso']);
+  assert.deepEqual(d.missing, ['enfant']);
+});

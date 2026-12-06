@@ -122,7 +122,7 @@ export interface WasteData {
 }
 
 // ---- data/agenda.json : aujourd'hui et demain (collectors/agenda.mjs) ----
-export type AgendaCal = 'pro' | 'perso'; // pro = bleu #1F5F8F, perso = orange #C8622E
+export type AgendaCal = 'pro' | 'perso' | 'enfant'; // pro = bleu #1F5F8F, perso = orange #C8622E, enfant = violet
 
 export interface AgendaEvent {
   id: string;      // empreinte courte (hash de UID + début), jamais l'UID brut

@@ -1,11 +1,11 @@
-// Collecteur agenda (perso iCloud) → <sortie>/agenda.json
+// Collecteur agenda (perso et enfant, iCloud) → <sortie>/agenda.json
 // Doc : RFC 5545 (iCalendar) https://www.rfc-editor.org/rfc/rfc5545
 //       Lien « Calendrier public » iCloud : une adresse webcal:// à lire en https://, sans compte ni clé.
 // Usage : node collectors/agenda.mjs <dossier-de-sortie>
-// Variable d'environnement : AGENDA_PERSO_ICS_URLS (un lien par ligne). L'agenda pro attend le NAS (pas de lien iCal autorisé).
+// Variables d'environnement : AGENDA_PERSO_ICS_URLS et AGENDA_ENFANT_ICS_URLS (un lien par ligne, chacune facultative). L'agenda pro attend le NAS (pas de lien iCal autorisé).
 //
 // SÉCURITÉ : dépôt et journaux publics. Ce fichier n'affiche JAMAIS un lien, un message d'erreur de fetch,
-// un titre ou une date d'événement : seulement « perso : HTTP 404 », « perso : 3 règles ignorées », « perso : 5 événements ».
+// un titre ou une date d'événement : seulement « <calendrier> : HTTP 404 », « … : 3 règles ignorées », « … : 5 événements ».
 // Rien de personnel dans le JSON : ni description, ni lieu, ni participants, ni UID (seulement une empreinte).
 //
 // shortcut: lecteur .ics maison sans dépendance. Fuseaux = noms IANA via Intl (pas les noms Windows d'Outlook :
@@ -118,7 +118,7 @@ function* occurrences(start, { freq, interval, byday }) {
 }
 
 /**
- * text : contenu .ics ; cal : 'pro' | 'perso' ; days : ['AAAA-MM-JJ', ...] consécutifs, heure de Paris.
+ * text : contenu .ics ; cal : AgendaCal (web/src/types.ts) ; days : ['AAAA-MM-JJ', ...] consécutifs, heure de Paris.
  * Retourne { events (triés), ignored } ; ignored = règles non comprises + événements illisibles.
  */
 export function expandIcs(text, cal, days) {
@@ -217,15 +217,24 @@ async function lire(url) {
   return text;
 }
 
+// Calendrier → secret. Le pro (Outlook) attend le NAS.
+const SOURCES = { perso: 'AGENDA_PERSO_ICS_URLS', enfant: 'AGENDA_ENFANT_ICS_URLS' };
+
 async function main() {
-  const urls = (process.env.AGENDA_PERSO_ICS_URLS ?? '').split(/\r?\n/).map((l) => l.trim().replace(/^webcal:\/\//i, 'https://')).filter(Boolean);
-  if (!urls.length) throw new Error('perso : aucun lien configuré (AGENDA_PERSO_ICS_URLS)');
-  const texts = [];
-  for (const url of urls) {
-    try { texts.push(await lire(url)); } catch (err) { console.log(`::warning::perso : ${err.message}`); }
+  const lectures = [];
+  const missing = [];
+  for (const [cal, env] of Object.entries(SOURCES)) {
+    const urls = (process.env[env] ?? '').split(/\r?\n/).map((l) => l.trim().replace(/^webcal:\/\//i, 'https://')).filter(Boolean);
+    if (!urls.length) continue; // calendrier non configuré : ignoré
+    const texts = [];
+    for (const url of urls) {
+      try { texts.push(await lire(url)); } catch (err) { console.log(`::warning::${cal} : ${err.message}`); }
+    }
+    if (texts.length < urls.length) missing.push(cal);
+    if (texts.length) lectures.push({ cal, texts });
   }
-  if (!texts.length) throw new Error('perso : aucun agenda lisible');
-  const data = toAgenda([{ cal: 'perso', texts }], texts.length < urls.length ? ['perso'] : [], new Date(), (cal, s) => {
+  if (!lectures.length) throw new Error(`aucun agenda lisible (secrets ${Object.values(SOURCES).join(', ')})`);
+  const data = toAgenda(lectures, missing, new Date(), (cal, s) => {
     if (s.ignored) console.log(`::warning::${cal} : ${s.ignored} règle(s) ignorée(s)`);
     console.log(`${cal} : ${s.events} événement(s)`);
   });

@@ -100,10 +100,11 @@ jobs:
         continue-on-error: true
         env:
           AGENDA_PERSO_ICS_URLS: ${{ secrets.AGENDA_PERSO_ICS_URLS }}
+          AGENDA_ENFANT_ICS_URLS: ${{ secrets.AGENDA_ENFANT_ICS_URLS }}
         # Dépôt public, journaux publics : chaque lien est masqué avant tout, pas de set -x.
         run: |
           # Masque la forme saisie (sans \r ni espaces) et la forme https:// réellement utilisée.
-          printf '%s\n' "$AGENDA_PERSO_ICS_URLS" | tr -d '\r' | while IFS= read -r ligne; do
+          printf '%s\n%s\n' "$AGENDA_PERSO_ICS_URLS" "$AGENDA_ENFANT_ICS_URLS" | tr -d '\r' | while IFS= read -r ligne; do
             ligne=$(printf '%s' "$ligne" | sed 's/^[[:space:]]*//;s/[[:space:]]*$//')
             [ -z "$ligne" ] && continue
             echo "::add-mask::$ligne"
