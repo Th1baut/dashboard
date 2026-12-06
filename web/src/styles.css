@@ -29,8 +29,6 @@ a { color: var(--blue); text-decoration: none; }
 .layout {
   position: relative;
   min-height: 100dvh;
-  max-width: 1440px; /* grand écran : on centre au lieu d'étirer presse et Bluesky ; l'iPad (1180) n'est pas concerné */
-  margin: 0 auto;
   display: flex;
   flex-direction: column;
   gap: 16px;
@@ -84,7 +82,7 @@ a { color: var(--blue); text-decoration: none; }
 .rolling-strip span { height: 1em; line-height: 1em; text-align: center; }
 
 /* ---------- Grille ---------- */
-.grid { flex: 1; display: grid; grid-template-columns: minmax(0, 1fr) 330px 300px; gap: 16px; min-height: 0; }
+.grid { flex: 1; display: grid; grid-template-columns: minmax(0, 47fr) minmax(0, 33fr) 300px; /* 470/330 sur l'iPad ; sur grand écran, presse et agenda grandissent dans ce rapport */ gap: 16px; min-height: 0; }
 .col { display: flex; flex-direction: column; gap: 12px; min-width: 0; }
 .directive {
   display: flex; align-items: center; gap: 8px; background: var(--steel);
