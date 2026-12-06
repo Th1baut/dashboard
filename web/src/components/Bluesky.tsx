@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
-import { useJson, useTelex } from '../hooks';
+import { useJson, useNow, useTelex } from '../hooks';
+import { isStale, staleLabel, STALE_FAST_H } from '../stale';
 import type { BlueskyData, BlueskyPost } from '../types';
 import { Directive } from './Panel';
 
@@ -18,6 +19,7 @@ const icon = { 'aria-hidden': true, width: 16, height: 16, viewBox: '0 0 24 24',
 /** Top 5 Bluesky : les nouveaux messages glissent en haut, toucher un message ouvre Bluesky. */
 export function Bluesky() {
   const { data, error } = useJson<BlueskyData>('data/bluesky.json', 5 * 60 * 1000);
+  const now = useNow();
   const seen = useRef<Set<string> | null>(null);
   const timers = useRef<number[]>([]);
   const listRef = useRef<HTMLDivElement>(null);
@@ -50,7 +52,7 @@ export function Bluesky() {
 
   return (
     <section className="panel panel-dark bsky" aria-label="Bluesky, top 5">
-      <Directive>BLUESKY · TOP 5</Directive>
+      <Directive stale={data && isStale(data.updatedAt, now, STALE_FAST_H) ? staleLabel(data.updatedAt) : null}>BLUESKY · TOP 5</Directive>
       <div className="panel-head">
         <span className="c bsky-sub"><span className={error ? 'live off' : 'live'} />{label}</span>
         <span className="c bsky-sub">{data ? `${data.windowHours} DERNIÈRES HEURES` : 'ABONNEMENTS'}</span>

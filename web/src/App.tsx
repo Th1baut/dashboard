@@ -12,6 +12,7 @@ import { wasteAlertText } from './wasteLogic';
 import type { WasteData } from './types';
 import { Directive } from './components/Panel';
 import { Projects } from './components/Projects';
+import { isStale, staleLabel, STALE_FAST_H } from './stale';
 import { modeFor, forcedMode, MODE_LABEL } from './modes';
 
 const pad = (n: number) => String(n).padStart(2, '0');
@@ -140,6 +141,7 @@ export default function App() {
           <span className="c">
             <span className={error ? 'live off' : 'live'} />
             {error ? 'SOURCE INJOIGNABLE' : updated ? `MÉTÉO · MAJ ${pad(updated.getHours())}:${pad(updated.getMinutes())}` : 'CHARGEMENT'}
+            {w && isStale(w.updatedAt, now, STALE_FAST_H) && <span className="stale-pill c">{staleLabel(w.updatedAt)}</span>}
           </span>
           <span className="credit">Météo : Open-Meteo · Collecte : open data agglo de La Rochelle · V0.3</span>
         </footer>

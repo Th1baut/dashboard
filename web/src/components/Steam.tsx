@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
-import { useJson } from '../hooks';
+import { useJson, useNow } from '../hooks';
+import { isStale, staleLabel, STALE_STEAM_H } from '../stale';
 import type { SteamData } from '../types';
 import { Directive } from './Panel';
 
@@ -10,6 +11,7 @@ const calm = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches
 /** Carrousel Steam : jeux de la wishlist au plus bas historique. Invisible s'il n'y a rien à montrer. */
 export function Steam() {
   const { data } = useJson<SteamData>('data/steam.json', 30 * 60 * 1000);
+  const now = useNow();
   const [cur, setCur] = useState(0);
   const [paused, setPaused] = useState(false);
   const deals = (data?.deals ?? []).filter((d) => /^https:\/\/store\.steampowered\.com\//.test(d.url));
@@ -36,7 +38,7 @@ export function Steam() {
       onFocus={() => setPaused(true)}
       onBlur={() => setPaused(false)}
     >
-      <Directive>STEAM</Directive>
+      <Directive stale={data && isStale(data.updatedAt, now, STALE_STEAM_H) ? staleLabel(data.updatedAt) : null}>STEAM</Directive>
       <div className="steam-view">
         <ul className="steam-track" style={{ transform: `translateX(-${at * 100}%)` }}>
           {deals.map((d, i) => (

@@ -36,7 +36,7 @@ jobs:
 
       # Si un test casse, on n'écrase pas les données en ligne.
       - name: Tests des collecteurs
-        run: node --test "collectors/*.test.mjs" web/src/modes.test.mjs
+        run: node --test "collectors/*.test.mjs" web/src/modes.test.mjs web/src/stale.test.mjs
 
       - name: Collecteur météo
         id: weather

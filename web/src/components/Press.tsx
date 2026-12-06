@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
-import { useJson, useTelex } from '../hooks';
+import { useJson, useNow, useTelex } from '../hooks';
+import { isStale, staleLabel, STALE_FAST_H } from '../stale';
 import type { PressData, PressSource } from '../types';
 import { Directive } from './Panel';
 
@@ -10,6 +11,7 @@ const pad = (n: number) => String(n).padStart(2, '0');
 /** Revue de presse : titres en lien, les nouveaux glissent en haut et restent surlignés quelques secondes. */
 export function Press() {
   const { data, error } = useJson<PressData>('data/press.json', 5 * 60 * 1000);
+  const now = useNow();
   const seen = useRef<Set<string> | null>(null);
   const timers = useRef<number[]>([]);
   const listRef = useRef<HTMLUListElement>(null);
@@ -43,7 +45,7 @@ export function Press() {
 
   return (
     <section className="panel panel-light press" aria-label="Revue de presse">
-      <Directive>REVUE DE PRESSE</Directive>
+      <Directive stale={data && isStale(data.updatedAt, now, STALE_FAST_H) ? staleLabel(data.updatedAt) : null}>REVUE DE PRESSE</Directive>
       <div className="panel-head">
         <span className="c press-live"><span className={error ? 'live off' : 'live'} />{label}</span>
       </div>
