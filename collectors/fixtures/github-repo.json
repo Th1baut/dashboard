@@ -1,0 +1,23 @@
+{
+  "repo": {
+    "name": "dashboard",
+    "html_url": "https://github.com/Th1baut/dashboard",
+    "description": null,
+    "pushed_at": "2026-12-06T13:19:16Z",
+    "fork": false,
+    "archived": false,
+    "open_issues_count": 0
+  },
+  "commits": [
+    {
+      "html_url": "https://github.com/Th1baut/dashboard/commit/cd54510eccf0c56442f8d7495d03d7192f10e1a2",
+      "commit": {
+        "message": "Date en jour/mois/année ; Bluesky : top 5 des comptes suivis en premier, « en direct » à gauche\n\nCo-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>",
+        "committer": {
+          "date": "2026-12-06T13:19:14Z"
+        }
+      }
+    }
+  ],
+  "pulls": []
+}

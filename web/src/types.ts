@@ -83,3 +83,37 @@ export interface SteamData {
   updatedAt: string;
   deals: SteamDeal[]; // vide = carrousel masqué ; trié par réduction décroissante
 }
+
+// ---- data/github.json : activité des dépôts publics (collectors/github.mjs) ----
+export interface GithubRepo {
+  name: string;
+  url: string;                 // html_url
+  description: string | null;
+  pushedAt: string;            // ISO
+  lastCommit: { message: string; date: string; url: string } | null; // message : 1re ligne, 100 caractères max
+  openIssues: number;          // hors pull requests
+  openPulls: number;
+}
+
+export interface GithubData {
+  updatedAt: string;
+  repos: GithubRepo[]; // dépôt dashboard seul (question 6 : A), hors forks et archivés, plus récemment poussé d'abord
+}
+
+// ---- data/waste.json : collecte des déchets, secteur Aytré (collectors/waste.mjs) ----
+export type WasteKind = 'ordures' | 'emballages';
+
+export interface WastePickup {
+  kind: WasteKind;
+  date: string; // AAAA-MM-JJ, en heure de Paris
+  from: string; // "05:00"
+  to: string;   // "13:00"
+  holiday?: true; // jour férié français : passage théorique, à vérifier
+}
+
+export interface WasteData {
+  updatedAt: string;
+  sector: string;          // "Aytré" : secteur de toute la commune, jamais d'adresse
+  pickups: WastePickup[];  // passages des 14 prochains jours (aujourd'hui compris), triés par date puis heure
+  knownUntil: string;      // AAAA-MM-JJ : dernier jour couvert par les règles publiées ; au-delà, inconnu
+}

@@ -63,6 +63,11 @@ jobs:
           BLUESKY_APP_PASSWORD: ${{ secrets.BLUESKY_APP_PASSWORD }}
         run: node collectors/bluesky.mjs web/dist/data
 
+      - name: Collecteur déchets
+        id: waste
+        continue-on-error: true
+        run: node collectors/waste.mjs web/dist/data
+
       - name: Collecteur Steam
         id: steam
         continue-on-error: true
@@ -70,6 +75,13 @@ jobs:
           STEAM_ID: ${{ secrets.STEAM_ID }}
           ITAD_API_KEY: ${{ secrets.ITAD_API_KEY }}
         run: node collectors/steam.mjs web/dist/data
+
+      - name: Collecteur GitHub
+        id: github
+        continue-on-error: true
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: node collectors/github.mjs web/dist/data
 
       - name: Installer lftp
         run: sudo apt-get update -qq && sudo apt-get install -y -qq lftp
@@ -138,6 +150,14 @@ jobs:
         if: steps.bluesky.outcome == 'failure'
         run: echo "::warning::Le collecteur Bluesky a échoué ; l'ancien top Bluesky reste en ligne."
 
+      - name: Signaler le collecteur déchets en échec
+        if: steps.waste.outcome == 'failure'
+        run: echo "::warning::Le collecteur déchets a échoué ; l'ancien calendrier de collecte reste en ligne."
+
       - name: Signaler le collecteur Steam en échec
         if: steps.steam.outcome == 'failure'
         run: echo "::warning::Le collecteur Steam a échoué ; les anciennes promos Steam restent en ligne."
+
+      - name: Signaler le collecteur GitHub en échec
+        if: steps.github.outcome == 'failure'
+        run: echo "::warning::Le collecteur GitHub a échoué ; l'ancienne activité GitHub reste en ligne."

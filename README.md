@@ -24,7 +24,8 @@ Sur OVH, c'est GitHub Actions qui lance les collecteurs ; sur le NAS, ce sera un
 | Vigilance (bandeau d'alertes) | API Météo-France Vigilance, secret `METEOFRANCE_APPLICATION_ID` | V0.2 |
 | Bluesky top 5 (10 h) | API Bluesky, secrets `BLUESKY_HANDLE` et `BLUESKY_APP_PASSWORD` | V0.2 |
 | Steam (wishlist au plus bas historique Steam) | wishlist Steam + IsThereAnyDeal, secrets `STEAM_ID` et `ITAD_API_KEY` | V0.2 |
-| Déchets Aytré, projets GitHub/Notion | open data CdA La Rochelle, Notion | V0.3 |
+| Activité GitHub (dépôt dashboard) | API REST GitHub, sans clé ; `GITHUB_TOKEN` fourni par Actions (facultatif) | V0.3 |
+| Déchets Aytré, projets Notion | open data CdA La Rochelle, Notion | V0.3 |
 | NAS (stockage, services) | Uptime Kuma, API du NAS | V0.4 |
 | Agenda, Courses & repas | iCloud, Rappels (raccourcis iOS) | V0.5–V0.6, sur le NAS |
 
