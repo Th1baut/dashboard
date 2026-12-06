@@ -43,7 +43,7 @@ export function Press() {
 
   return (
     <section className="panel panel-light press" aria-label="Revue de presse">
-      <Directive>DIRECTIVE : REVUE DE PRESSE</Directive>
+      <Directive>REVUE DE PRESSE</Directive>
       <div className="panel-head">
         <span className="c press-live"><span className={error ? 'live off' : 'live'} />{label}</span>
       </div>

@@ -36,7 +36,7 @@ export function Steam() {
       onFocus={() => setPaused(true)}
       onBlur={() => setPaused(false)}
     >
-      <Directive>DIRECTIVE : STEAM</Directive>
+      <Directive>STEAM</Directive>
       <div className="steam-view">
         <ul className="steam-track" style={{ transform: `translateX(-${at * 100}%)` }}>
           {deals.map((d, i) => (

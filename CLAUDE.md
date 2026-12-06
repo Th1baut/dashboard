@@ -12,18 +12,18 @@ Propriétaire : Thibaut. Langue du projet, des commentaires et des messages de c
 
 ## Sécurité
 - Clés et mots de passe : uniquement dans les secrets GitHub (puis le `.env` du NAS, non versionné). Jamais dans `web/`, jamais dans un JSON publié, jamais dans un commit.
-- Rien de privé sur OVH : l'agenda, les Rappels, les courses et l'écriture d'événements attendent le NAS.
-- Le site OVH est public : pas de données personnelles dans les JSON (noms d'enfants, adresses, agenda).
+- Rien de privé sur OVH, sauf l'agenda en lecture : il n'y va qu'une fois le site déplacé dans un dossier au nom secret (tâche « Adresse secrète », décision de Thibaut, risque de fuite du lien accepté). Les Rappels, les courses et l'écriture d'événements attendent le NAS.
+- Tant que l'adresse secrète n'est pas en place, le site OVH est public : pas de données personnelles dans les JSON (noms d'enfants, adresses, agenda).
 
 ## Style (maquettes : https://claude.ai/artifact/AwxNYKzzyNagSXrtWXovMp)
 - « Per Aspera à ~35 % » : fond sable `#E8D5C6` avec courbes de niveau, panneaux ardoise `#22303A`, papier `#F4ECE5`, accents bleu `#1F5F8F` et orange `#C8622E`.
 - Polices : Barlow Condensed (titres, chiffres, en majuscules), Barlow (texte).
-- En-têtes « DIRECTIVE : … », pas de coins à repères blancs, pas d'emoji (icônes SVG au trait).
+- En-têtes de blocs : le nom seul en majuscules (sans « DIRECTIVE : », choix de Thibaut du 06/12/2026), pas de coins à repères blancs, pas d'emoji (icônes SVG au trait).
 - Animations lentes et discrètes (chiffres qui défilent, glissements, pulsations), toutes coupées par `prefers-reduced-motion`.
 - Cibles tactiles ≥ 44 px, contraste ≥ 4,5:1.
 
 ## Feuille de route
-V0.1 socle + météo (fait) · V0.2 presse, Bluesky top 5, Steam (plus bas historique), vigilance + bandeau d'alertes · V0.3 déchets Aytré, projets GitHub/Notion, modes matin/journée/soir · V0.4 NAS · V0.5 agenda · V0.6 Courses & repas.
+V0.1 socle + météo (fait) · V0.2 presse, Bluesky top 5, Steam (plus bas historique), vigilance + bandeau d'alertes · V0.3 déchets Aytré, projets GitHub/Notion, modes matin/journée/soir · V0.5 adresse secrète + agenda (sur OVH) · V0.6 Courses & repas · V0.4 NAS en dernier (pas de NAS pour l'instant).
 
 ## Agents et orchestration automatique (`.claude/agents/`)
 architecte (Opus) · dev-front (Sonnet) · integrations (Sonnet) · relecteur (Opus) · nas-devops (Sonnet) · entretien (Haiku).

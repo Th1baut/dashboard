@@ -106,7 +106,7 @@ export default function App() {
             <Bluesky />
           </div>
           <div className="col">
-            <Directive>DIRECTIVE : AGENDA</Directive>
+            <Directive>AGENDA</Directive>
             <div className="placeholder">L’agenda pro et perso arrivera avec le NAS (V0.5), pour ne pas exposer ton agenda sur un serveur public.</div>
           </div>
           <div className="col">

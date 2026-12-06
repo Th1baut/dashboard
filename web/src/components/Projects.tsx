@@ -36,7 +36,7 @@ export function Projects({ now }: { now: Date }) {
 
   return (
     <section className="panel panel-light projects" aria-label="Projets">
-      <Directive>DIRECTIVE : PROJETS</Directive>
+      <Directive>PROJETS</Directive>
       {notion ? <Tasks d={notion} now={now} filled={filled} /> : (
         <p className="proj-sub">{nErr ? 'Tâches indisponibles pour le moment.' : 'Chargement…'}</p>
       )}

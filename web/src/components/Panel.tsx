@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react';
 
-/** En-tête de section façon « DIRECTIVE : … » (Per Aspera). */
+/** En-tête de section (Per Aspera). */
 export function Directive({ children }: { children: ReactNode }) {
   return (
     <div className="directive c">
