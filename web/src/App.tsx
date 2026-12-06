@@ -11,8 +11,8 @@ import { Steam } from './components/Steam';
 import { wasteAlertText } from './wasteLogic';
 import type { WasteData, ReglagesData } from './types';
 import { Reglages } from './components/Reglages';
-import { Directive } from './components/Panel';
 import { Projects } from './components/Projects';
+import { Agenda } from './components/Agenda';
 import { isStale, staleLabel, STALE_FAST_H } from './stale';
 import { modeFor, forcedMode, validHours, MODE_LABEL } from './modes';
 
@@ -136,8 +136,7 @@ export default function App() {
             <Bluesky />
           </div>
           <div className="col">
-            <Directive>AGENDA</Directive>
-            <div className="placeholder">L’agenda pro et perso arrivera avec le NAS (V0.5), pour ne pas exposer ton agenda sur un serveur public.</div>
+            <Agenda now={now} />
           </div>
           <div className="col">
             <Projects now={now} />
