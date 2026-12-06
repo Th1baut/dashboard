@@ -21,6 +21,15 @@ test('hebdomadaire : tombe le lundi 7/12, pas le dimanche', () => {
   assert.equal(e[0].cal, 'perso');
 });
 
+test('editable : perso simple oui ; répété, déplacé ou enfant non', () => {
+  assert.equal(run(cal('UID:s\r\nSUMMARY:Un\r\nDTSTART:20261206T080000Z'))[0].editable, true);
+  assert.equal(run(cal(WEEKLY))[0].editable, undefined);
+  const deplace = run(cal('UID:a1\r\nRECURRENCE-ID;TZID=Europe/Paris:20261207T180000\r\nSUMMARY:D\r\nDTSTART;TZID=Europe/Paris:20261207T200000'))[0];
+  assert.equal(deplace.editable, undefined);
+  const enfant = toAgenda([{ cal: 'enfant', texts: [cal('UID:s\r\nSUMMARY:Un\r\nDTSTART:20261206T080000Z')] }], [], new Date('2026-12-06T10:00:00Z')).events[0];
+  assert.equal('editable' in enfant, false);
+});
+
 test('EXDATE retire l\'occurrence', () => {
   assert.deepEqual(run(cal(WEEKLY + '\r\nEXDATE;TZID=Europe/Paris:20261207T180000')), []);
 });
@@ -86,7 +95,7 @@ test('lignes dépliées, échappements, titre plafonné, rien de privé dans la 
   const e = run(cal(`UID:secret-uid-123\r\nSUMMARY:Dîner\\, chez\r\n  Léa\r\nLOCATION:12 rue Inventée\r\nDESCRIPTION:privé\r\nATTENDEE:mailto:a@example.org\r\nDTSTART:20261206T180000Z`, `UID:l\r\nSUMMARY:${long}\r\nDTSTART:20261206T190000Z`));
   assert.equal(e[0].title, 'Dîner, chez Léa');
   assert.equal(e[1].title.length, 80);
-  assert.deepEqual(Object.keys(e[0]), ['id', 'cal', 'title', 'start', 'end', 'allDay']);
+  assert.deepEqual(Object.keys(e[0]), ['id', 'cal', 'title', 'start', 'end', 'allDay', 'editable']);
   assert.match(e[0].id, /^[0-9a-f]{12}$/);
   assert.doesNotMatch(JSON.stringify(e), /secret-uid|rue Inventée|privé|example\.org/);
 });

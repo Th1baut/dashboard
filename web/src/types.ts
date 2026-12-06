@@ -131,7 +131,14 @@ export interface AgendaEvent {
   start: string;   // ISO avec décalage, heure de Paris ; AAAA-MM-JJ si journée entière
   end: string;     // idem ; pour une journée entière, date de fin exclue (convention iCalendar)
   allDay: boolean;
+  editable?: true; // perso et non répété : modifiable depuis l'iPad (écran actif sur le NAS seulement)
 }
+
+// Entrées de l'écriture d'agenda (serveur/caldav.mjs, POST api/agenda sur le NAS). Dates : même format qu'AgendaEvent.
+export type AgendaEcriture =
+  | { action: 'create'; title: string; start: string; end: string; allDay: boolean }
+  | { action: 'update'; id: string; title: string; start: string; end: string; allDay: boolean }
+  | { action: 'delete'; id: string };
 
 export interface AgendaData {
   updatedAt: string;

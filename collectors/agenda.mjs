@@ -158,7 +158,9 @@ export function expandIcs(text, cal, days) {
           sort: [w.allDay ? 0 : 1, s],
           ev: {
             id: createHash('sha256').update(uidOf(e) + '|' + s).digest('hex').slice(0, 12), cal, title,
-            start: w.allDay ? isoDate(s) : parisIso(s), end: w.allDay ? isoDate(s + len) : parisIso(s + len), allDay: w.allDay
+            start: w.allDay ? isoDate(s) : parisIso(s), end: w.allDay ? isoDate(s + len) : parisIso(s + len), allDay: w.allDay,
+            // Modifiable depuis l'iPad (NAS seulement) : perso et jamais répété (décision 1A du plan 29).
+            ...(cal === 'perso' && !get(e, 'RRULE') && !get(e, 'RECURRENCE-ID') ? { editable: true } : {})
           }
         });
       };

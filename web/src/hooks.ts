@@ -11,8 +11,9 @@ export function useNow(): Date {
 }
 
 /** Charge un JSON produit par un collecteur, puis le recharge régulièrement. */
-export function useJson<T>(path: string, refreshMs: number): { data: T | null; error: boolean } {
+export function useJson<T>(path: string, refreshMs: number): { data: T | null; error: boolean; reload: () => void } {
   const [data, setData] = useState<T | null>(null);
+  const [tick, setTick] = useState(0); // incrémenté par reload() pour relancer le chargement
   const [error, setError] = useState(false);
   useEffect(() => {
     let alive = true;
@@ -29,8 +30,8 @@ export function useJson<T>(path: string, refreshMs: number): { data: T | null; e
     load();
     const id = setInterval(load, refreshMs);
     return () => { alive = false; clearInterval(id); };
-  }, [path, refreshMs]);
-  return { data, error };
+  }, [path, refreshMs, tick]);
+  return { data, error, reload: () => setTick((t) => t + 1) };
 }
 
 const SPEED = 40; // px/s

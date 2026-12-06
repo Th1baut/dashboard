@@ -34,6 +34,13 @@ jobs:
         working-directory: web
         run: npm run build
 
+      # Garde-fou : l'écriture d'agenda ne doit jamais être publiée sur OVH (elle n'existe que dans le build NAS).
+      - name: Vérifier l'absence de l'écriture d'agenda
+        run: |
+          if grep -rIl "api/agenda" web/dist; then
+            echo "::error::api/agenda trouvé dans web/dist : l'écriture d'agenda ne doit pas être publiée sur OVH"; exit 1
+          fi
+
       # Si un test casse, on n'écrase pas les données en ligne.
       - name: Tests des collecteurs
         run: node --test "collectors/*.test.mjs" web/src/modes.test.mjs web/src/stale.test.mjs
