@@ -83,6 +83,13 @@ jobs:
           GITHUB_TOKEN: ${{ github.token }}
         run: node collectors/github.mjs web/dist/data
 
+      - name: Collecteur Notion
+        id: notion
+        continue-on-error: true
+        env:
+          NOTION_TOKEN: ${{ secrets.NOTION_TOKEN }}
+        run: node collectors/notion.mjs web/dist/data
+
       - name: Installer lftp
         run: sudo apt-get update -qq && sudo apt-get install -y -qq lftp
 
@@ -157,6 +164,10 @@ jobs:
       - name: Signaler le collecteur Steam en échec
         if: steps.steam.outcome == 'failure'
         run: echo "::warning::Le collecteur Steam a échoué ; les anciennes promos Steam restent en ligne."
+
+      - name: Signaler le collecteur Notion en échec
+        if: steps.notion.outcome == 'failure'
+        run: echo "::warning::Le collecteur Notion a échoué ; les anciennes tâches du Backlog restent en ligne."
 
       - name: Signaler le collecteur GitHub en échec
         if: steps.github.outcome == 'failure'

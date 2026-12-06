@@ -117,3 +117,23 @@ export interface WasteData {
   pickups: WastePickup[];  // passages des 14 prochains jours (aujourd'hui compris), triés par date puis heure
   knownUntil: string;      // AAAA-MM-JJ : dernier jour couvert par les règles publiées ; au-delà, inconnu
 }
+
+// ---- data/notion.json : prochaines tâches du Backlog « Dashboard maison » (collectors/notion.mjs) ----
+export type TaskStatus = 'À faire' | 'En cours'; // les Bloqué ne sont jamais dans `next`
+
+export interface NotionTask {
+  order: number;          // propriété « Ordre »
+  title: string;
+  status: TaskStatus;
+  version: string | null; // "V0.3"
+  agent: string | null;   // "integrations"
+  url: string;            // page Notion (ne s'ouvre que pour un membre de l'espace)
+}
+
+export interface NotionData {
+  updatedAt: string;
+  next: NotionTask[]; // 0 à 3 tâches À faire ou En cours, « Ordre » croissant (les Bloqué sont sautées et comptées)
+  done: number;       // tâches Live
+  total: number;      // toutes les tâches sauf Abandonné
+  blocked: number;    // tâches Bloqué
+}
