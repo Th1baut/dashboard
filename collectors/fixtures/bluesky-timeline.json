@@ -1,0 +1,74 @@
+{
+  "cursor": "factice",
+  "feed": [
+    {
+      "post": {
+        "uri": "at://did:plc:aaaa/app.bsky.feed.post/3kaaa",
+        "author": { "handle": "alice.example.com", "displayName": "Alice" },
+        "record": { "text": "Post récent, populaire.", "createdAt": "2026-12-06T10:00:00.000Z" },
+        "likeCount": 10, "repostCount": 4, "indexedAt": "2026-12-06T10:00:01.000Z"
+      }
+    },
+    {
+      "post": {
+        "uri": "at://did:plc:aaaa/app.bsky.feed.post/3kaaa",
+        "author": { "handle": "alice.example.com", "displayName": "Alice" },
+        "record": { "text": "Post récent, populaire.", "createdAt": "2026-12-06T10:00:00.000Z" },
+        "likeCount": 10, "repostCount": 4, "indexedAt": "2026-12-06T10:00:01.000Z"
+      },
+      "reason": { "$type": "app.bsky.feed.defs#reasonRepost", "by": { "handle": "bob.example.com" }, "indexedAt": "2026-12-06T11:00:00.000Z" }
+    },
+    {
+      "post": {
+        "uri": "at://did:plc:bbbb/app.bsky.feed.post/3kbbb",
+        "author": { "handle": "carol.example.com", "displayName": "" },
+        "record": { "text": "Une réponse, à exclure.", "createdAt": "2026-12-06T09:00:00.000Z" },
+        "likeCount": 99, "repostCount": 99, "indexedAt": "2026-12-06T09:00:01.000Z"
+      },
+      "reply": { "root": {}, "parent": {} }
+    },
+    {
+      "post": {
+        "uri": "at://did:plc:cccc/app.bsky.feed.post/3kccc",
+        "author": { "handle": "dave.example.com", "displayName": "Dave" },
+        "record": { "text": "Vieux post republié récemment, à exclure.", "createdAt": "2026-12-03T08:00:00.000Z" },
+        "likeCount": 500, "repostCount": 200, "indexedAt": "2026-12-03T08:00:01.000Z"
+      },
+      "reason": { "$type": "app.bsky.feed.defs#reasonRepost", "by": { "handle": "bob.example.com" }, "indexedAt": "2026-12-06T11:30:00.000Z" }
+    },
+    {
+      "post": {
+        "uri": "at://did:plc:dddd/app.bsky.feed.post/3kddd",
+        "author": { "handle": "erin.example.com", "displayName": "Erin" },
+        "record": { "text": "Post republié d'un auteur non suivi, récent : gardé.", "createdAt": "2026-12-06T08:00:00.000Z" },
+        "likeCount": 2, "repostCount": 1, "indexedAt": "2026-12-06T08:00:01.000Z"
+      },
+      "reason": { "$type": "app.bsky.feed.defs#reasonRepost", "by": { "handle": "bob.example.com" }, "indexedAt": "2026-12-06T08:30:00.000Z" }
+    },
+    {
+      "post": {
+        "uri": "at://did:plc:gggg/app.bsky.feed.post/3kggg",
+        "author": { "did": "did:plc:gggg", "handle": "gina.example.com", "displayName": "Gina" },
+        "record": { "text": "Post étiqueté média choquant, à exclure.", "createdAt": "2026-12-06T10:30:00.000Z" },
+        "labels": [{ "val": "graphic-media", "src": "did:plc:mod" }],
+        "likeCount": 250, "repostCount": 40, "indexedAt": "2026-12-06T10:30:01.000Z"
+      }
+    },
+    {
+      "post": {
+        "uri": "at://did:plc:self/app.bsky.feed.post/3kself",
+        "author": { "did": "did:plc:self", "handle": "titulaire.example.com", "displayName": "Titulaire" },
+        "record": { "text": "Post du titulaire, à exclure.", "createdAt": "2026-12-06T11:00:00.000Z" },
+        "likeCount": 400, "repostCount": 100, "indexedAt": "2026-12-06T11:00:01.000Z"
+      }
+    },
+    {
+      "post": {
+        "uri": "at://did:plc:eeee/app.bsky.feed.post/3keee",
+        "author": { "handle": "frank.example.com", "displayName": "Frank" },
+        "record": { "text": "Post de plus de 10 h, à exclure.", "createdAt": "2026-12-06T01:00:00.000Z" },
+        "likeCount": 300, "repostCount": 50, "indexedAt": "2026-12-06T01:00:01.000Z"
+      }
+    }
+  ]
+}

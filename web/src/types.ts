@@ -46,3 +46,21 @@ export interface VigilanceData {
   department: string; // "17"
   alerts: VigilanceAlert[]; // vide = aucune vigilance jaune ou plus ; trié du plus grave au moins grave
 }
+
+// ---- data/bluesky.json : top 5 des abonnements sur 10 h (collectors/bluesky.mjs) ----
+export interface BlueskyPost {
+  uri: string; // at://… (identifiant unique)
+  url: string; // https://bsky.app/profile/<handle>/post/<rkey> : ouvre l'appli Bluesky sur l'iPad
+  authorName: string; // nom affiché (ou handle si vide)
+  authorHandle: string;
+  createdAt: string; // ISO, pour « il y a 3 h »
+  text: string; // texte brut, coupé à 300 caractères
+  likes: number;
+  reposts: number;
+}
+
+export interface BlueskyData {
+  updatedAt: string;
+  windowHours: number; // 10
+  posts: BlueskyPost[]; // 0 à 5, déjà classés (likes + reposts décroissants) ; rang = position + 1
+}

@@ -1,0 +1,75 @@
+// Tests de collectors/bluesky.mjs : node --test collectors/
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { toBluesky, shouldStop } from './bluesky.mjs';
+
+const timeline = () => JSON.parse(readFileSync(new URL('./fixtures/bluesky-timeline.json', import.meta.url), 'utf8'));
+const SELF = 'did:plc:self';
+const NOW = new Date('2026-12-06T12:00:00Z');
+
+test('exclut réponse, vieux post republié et post > 10 h ; dédoublonne ; garde les republications récentes', () => {
+  const d = toBluesky(timeline().feed, NOW, SELF);
+  assert.equal(d.updatedAt, NOW.toISOString());
+  assert.equal(d.windowHours, 10);
+  assert.deepEqual(d.posts.map((p) => p.authorHandle), ['alice.example.com', 'erin.example.com']);
+});
+
+test('format : url, nom affiché, compteurs, aucun identifiant ni abonnement', () => {
+  const [p] = toBluesky(timeline().feed, NOW, SELF).posts;
+  assert.equal(p.url, 'https://bsky.app/profile/alice.example.com/post/3kaaa');
+  assert.equal(p.authorName, 'Alice');
+  assert.equal(p.createdAt, '2026-12-06T10:00:00.000Z');
+  assert.equal(p.likes + p.reposts, 14);
+  assert.ok(!JSON.stringify(toBluesky(timeline().feed, NOW, SELF)).includes('bob.example.com'));
+});
+
+test('posts du titulaire exclus (et présents sans selfDid : garde-fou du test)', () => {
+  assert.ok(!JSON.stringify(toBluesky(timeline().feed, NOW, SELF)).includes('titulaire'));
+  assert.ok(toBluesky(timeline().feed, NOW).posts.some((p) => p.authorHandle === 'titulaire.example.com'));
+});
+
+test('posts étiquetés adulte ou choquant exclus', () => {
+  assert.ok(!JSON.stringify(toBluesky(timeline().feed, NOW, SELF)).includes('gina.example.com'));
+  const mk = (val) => ({ post: { uri: `at://x/p/${val}`, author: { handle: 'a.example.com' }, record: { text: '', createdAt: '2026-12-06T11:00:00Z' }, labels: [{ val }], indexedAt: '2026-12-06T11:00:00Z' } });
+  assert.deepEqual(toBluesky(['porn', 'sexual', 'nudity', 'graphic-media', 'gore'].map(mk), NOW).posts, []);
+  assert.equal(toBluesky([mk('autre')], NOW).posts.length, 1);
+});
+
+test('réponse détectée aussi par record.reply', () => {
+  const feed = [{ post: { uri: 'at://x/p/1', author: { handle: 'a.example.com' }, record: { text: 'r', createdAt: '2026-12-06T11:00:00Z', reply: {} }, indexedAt: '2026-12-06T11:00:00Z' } }];
+  assert.deepEqual(toBluesky(feed, NOW).posts, []);
+});
+
+test('classement par likes + reposts, 5 au maximum, texte coupé à 300', () => {
+  const feed = Array.from({ length: 8 }, (_, i) => ({
+    post: {
+      uri: `at://did:plc:x/app.bsky.feed.post/${i}`,
+      author: { handle: `u${i}.example.com`, displayName: '' },
+      record: { text: 'é'.repeat(400), createdAt: '2026-12-06T11:00:00Z' },
+      likeCount: i, repostCount: 0, indexedAt: '2026-12-06T11:00:00Z'
+    }
+  }));
+  const d = toBluesky(feed, NOW);
+  assert.deepEqual(d.posts.map((p) => p.likes), [7, 6, 5, 4, 3]);
+  assert.equal(d.posts[0].text.length, 300);
+  assert.equal(d.posts[0].authorName, 'u7.example.com');
+});
+
+test('ex aequo : le plus récent d’abord', () => {
+  const mk = (i, createdAt) => ({ post: { uri: `at://x/p/${i}`, author: { handle: `u${i}.example.com` }, record: { text: '', createdAt }, likeCount: 3, indexedAt: createdAt } });
+  const d = toBluesky([mk(1, '2026-12-06T09:00:00Z'), mk(2, '2026-12-06T11:00:00Z')], NOW);
+  assert.deepEqual(d.posts.map((p) => p.authorHandle), ['u2.example.com', 'u1.example.com']);
+});
+
+test('arrêt de pagination', () => {
+  const old = { post: { indexedAt: '2026-12-03T08:00:00Z' }, reason: { indexedAt: '2026-12-06T11:30:00Z' } };
+  assert.equal(shouldStop({ feed: [old], cursor: 'c' }, NOW), false); // vieux post republié récemment
+  assert.equal(shouldStop({ feed: [{ post: { indexedAt: '2026-12-06T01:00:00Z' } }], cursor: 'c' }, NOW), true);
+  assert.equal(shouldStop({ feed: [old] }, NOW), true); // plus de curseur
+});
+
+test('liste vide valide ; fil illisible : erreur', () => {
+  assert.deepEqual(toBluesky([], NOW).posts, []);
+  assert.throws(() => toBluesky(undefined, NOW));
+});
