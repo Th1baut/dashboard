@@ -225,3 +225,30 @@ a { color: var(--blue); text-decoration: none; }
 .waste-stale { font-size: 12px; letter-spacing: .1em; color: var(--ink-soft); }
 .alerts.dechets { background: var(--paper); border-left: 6px solid var(--orange); }
 .alerts.dechets .alerts-level { color: #8F4219; }
+
+/* ---------- Projets (Notion + GitHub) ---------- */
+.projects { gap: 10px; }
+.proj-sub { font-size: 14px; color: var(--ink-soft); }
+.proj-tasks, .proj-repos { display: flex; flex-direction: column; gap: 6px; }
+.proj-repos { border-top: 1px solid #22303A33; padding-top: 8px; }
+.proj-first, .proj-next, .proj-repo { display: flex; color: var(--ink); min-height: 44px; }
+.proj-first { align-items: center; gap: 10px; }
+.proj-n { font-size: 32px; font-weight: 700; line-height: 1; color: var(--blue); min-width: 44px; text-align: center; }
+.proj-main { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+.proj-title { font-size: 16px; font-weight: 600; line-height: 1.25; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.proj-meta { font-size: 14px; letter-spacing: .06em; color: var(--ink-soft); display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.proj-pill { background: #A24E22; color: #fff; font-weight: 700; font-size: 12px; letter-spacing: .1em; padding: 1px 8px; border-radius: 2px; }
+.proj-next { align-items: center; gap: 10px; font-size: 14px; color: var(--ink-soft); }
+.proj-n-sm { font-size: 18px; font-weight: 700; min-width: 44px; text-align: center; }
+.proj-next-title { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.proj-progress { display: flex; align-items: center; gap: 10px; font-size: 16px; font-weight: 600; }
+.proj-bar { flex: 1; height: 10px; border-radius: 2px; background: #22303A22; overflow: hidden; }
+.proj-fill { height: 100%; background: var(--blue); transition: width 1400ms cubic-bezier(.2, .7, .2, 1); }
+.proj-count { display: inline-flex; gap: 4px; white-space: nowrap; }
+.proj-blocked { color: #A24E22; letter-spacing: .06em; white-space: nowrap; }
+.proj-repo { flex-direction: column; justify-content: center; padding: 2px 0; }
+.proj-repo-name { font-size: 16px; font-weight: 700; letter-spacing: .04em; }
+.proj-commit { font-size: 14px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.proj-repo-meta { font-size: 14px; letter-spacing: .04em; color: var(--ink-soft); }
+.proj-stale { font-size: 12px; letter-spacing: .1em; color: var(--ink-soft); }
+.proj-first:focus-visible, .proj-next:focus-visible, .proj-repo:focus-visible { outline: 2px solid var(--blue); outline-offset: 2px; }

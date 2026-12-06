@@ -12,6 +12,7 @@ import { Waste } from './components/Waste';
 import { wasteAlertText } from './wasteLogic';
 import type { WasteData } from './types';
 import { Directive } from './components/Panel';
+import { Projects } from './components/Projects';
 
 const pad = (n: number) => String(n).padStart(2, '0');
 const hm = (iso: string) => iso.slice(11, 16);
@@ -111,8 +112,7 @@ export default function App() {
           </div>
           <div className="col">
             <Waste data={waste} error={wasteError} now={now} />
-            <Directive>PROJETS · PROCHAINE TÂCHE</Directive>
-            <div className="placeholder">Tâches Notion et activité GitHub (V0.3).</div>
+            <Projects now={now} />
             <Steam />
             <section className="panel panel-dark nas">
               <div className="panel-head"><h2 className="c">NAS · STOCKAGE</h2><span className="c tag">V0.4</span></div>
