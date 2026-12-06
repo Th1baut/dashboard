@@ -238,3 +238,14 @@ a { color: var(--blue); text-decoration: none; }
 .proj-commit { font-size: 14px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .proj-repo-meta { font-size: 14px; letter-spacing: .04em; color: var(--ink-soft); }
 .proj-first:focus-visible, .proj-next:focus-visible, .proj-repo:focus-visible { outline: 2px solid var(--blue); outline-offset: 2px; }
+
+/* ---------- Modes matin / journée / soir (même grille, mise en avant) ---------- */
+.mode-soir .bsky, .mode-soir .steam { order: -1; }
+.mode-matin .proj-next, .mode-matin .proj-repos, .mode-soir .proj-next, .mode-soir .proj-repos { display: none; } /* Projets réduit à la prochaine tâche */
+@media (min-width: 901px) {
+  .mode-journee .press, .mode-journee .bsky { flex: 1; }
+  .mode-matin .press, .mode-soir .bsky { flex: 2.4; }
+  .mode-matin .bsky, .mode-soir .press { flex: 1; }
+}
+.mode-journee .projects { gap: 4px; } /* Projets en grand tient à 1180×820 avec Steam et NAS */
+@media (min-width: 901px) { .mode-journee .proj-repo:nth-child(n+2) { display: none; } } /* un seul dépôt en journée : sinon la colonne déborde */

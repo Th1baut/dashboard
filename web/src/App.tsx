@@ -1,4 +1,4 @@
-import type { ReactNode } from 'react';
+import { useEffect, useRef, type ReactNode } from 'react';
 import { useNow, useJson } from './hooks';
 import type { WeatherData } from './types';
 import { describeWeather } from './weatherCodes';
@@ -12,15 +12,12 @@ import { wasteAlertText } from './wasteLogic';
 import type { WasteData } from './types';
 import { Directive } from './components/Panel';
 import { Projects } from './components/Projects';
+import { modeFor, forcedMode, MODE_LABEL } from './modes';
 
 const pad = (n: number) => String(n).padStart(2, '0');
 const hm = (iso: string) => iso.slice(11, 16);
 
-function modeFor(hour: number) {
-  if (hour < 12) return 'MATIN';
-  if (hour < 18) return 'JOURNÉE';
-  return 'SOIR';
-}
+const SLIDE_MS = 900; // glissé entre deux modes
 
 export default function App() {
   const now = useNow();
@@ -31,8 +28,21 @@ export default function App() {
   const tom = w ? describeWeather(w.tomorrow.code) : null;
   const updated = w ? new Date(w.updatedAt) : null;
 
+  const forced = forcedMode(window.location.search);
+  const mode = forced ?? modeFor(now.getHours());
+  const evening = mode === 'soir';
+  const wd = w && (evening ? w.tomorrow : w.today); // le soir, demain passe au premier plan
+  const gridRef = useRef<HTMLElement>(null);
+  const prevMode = useRef(mode);
+  useEffect(() => {
+    if (prevMode.current === mode) return;
+    prevMode.current = mode;
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    gridRef.current?.animate([{ opacity: 0, transform: 'translateX(80px)' }, { opacity: 1, transform: 'none' }], { duration: SLIDE_MS, easing: 'cubic-bezier(.2, .7, .2, 1)' });
+  }, [mode]);
+
   return (
-    <div className="screen">
+    <div className={`screen mode-${mode}`}>
       <svg className="contours" aria-hidden="true" viewBox="0 0 1180 820" preserveAspectRatio="xMidYMid slice">
         <g className="drift">
           <path d="M-20 160 C 200 110, 380 220, 600 170 S 980 90, 1200 150" />
@@ -51,24 +61,30 @@ export default function App() {
         <Alerts waste={wasteAlertText(waste, now)} />
         <header className="top">
           <div className="weather">
-            <Gauge label="TEMP.">{w ? <><Rolling value={String(Math.round(w.current.temp))} />°</> : '–'}</Gauge>
-            <Gauge label="MIN / MAX" small>{w ? `${Math.round(w.today.min)} / ${Math.round(w.today.max)}` : '–'}</Gauge>
-            <Gauge label="PLUIE" blue>{w ? `${w.today.rainProb}%` : '–'}</Gauge>
+            <Gauge label={evening ? 'DEMAIN' : 'TEMP.'}>{w ? <><Rolling value={String(Math.round(evening ? w.tomorrow.max : w.current.temp))} />°</> : '–'}</Gauge>
+            <Gauge label="MIN / MAX" small>{wd ? `${Math.round(wd.min)} / ${Math.round(wd.max)}` : '–'}</Gauge>
+            <Gauge label={evening ? 'PLUIE DEM.' : 'PLUIE'} blue>{wd ? `${wd.rainProb}%` : '–'}</Gauge>
             <div className="weather-text">
               <span className="weather-city">
-                {cur && <WeatherIcon kind={cur.kind} label={cur.label} />}
+                {(evening ? tom : cur) && <WeatherIcon kind={(evening ? tom : cur)!.kind} label={(evening ? tom : cur)!.label} />}
                 <span className="c">{w ? w.location.toUpperCase() : 'MÉTÉO'}</span>
               </span>
               <span className="weather-desc">
-                {w && cur ? `${cur.label} · vent ${Math.round(w.current.wind)} km/h` : error ? 'Météo indisponible' : 'Chargement…'}
+                {w && cur ? (evening ? `Demain : ${tom?.label}` : `${cur.label} · vent ${Math.round(w.current.wind)} km/h`) : error ? 'Météo indisponible' : 'Chargement…'}
               </span>
               {w && (
                 <>
                   <span className="c weather-line"><span className="muted">LEVER</span> {hm(w.today.sunrise)} · <span className="muted">COUCHER</span> {hm(w.today.sunset)}</span>
                   <span className="c weather-line">
-                    <span className="muted">DEMAIN</span>{' '}
-                    {tom && <WeatherIcon kind={tom.kind} label={tom.label} size={16} />}{' '}
-                    {tom?.label} · {Math.round(w.tomorrow.min)}° / {Math.round(w.tomorrow.max)}°
+                    {evening ? (
+                      <><span className="muted">AUJOURD’HUI</span> {cur?.label} {Math.round(w.current.temp)}° · {Math.round(w.today.min)}° / {Math.round(w.today.max)}°</>
+                    ) : (
+                      <>
+                        <span className="muted">DEMAIN</span>{' '}
+                        {tom && <WeatherIcon kind={tom.kind} label={tom.label} size={16} />}{' '}
+                        {tom?.label} · {Math.round(w.tomorrow.min)}° / {Math.round(w.tomorrow.max)}°
+                      </>
+                    )}
                   </span>
                 </>
               )}
@@ -86,7 +102,7 @@ export default function App() {
               <div className="date-boxes c">
                 <span>{pad(now.getDate())}</span><span>{pad(now.getMonth() + 1)}</span><span>{now.getFullYear()}</span>
               </div>
-              <span className="mode c">MODE {modeFor(now.getHours())} · AUTO</span>
+              <span className="mode c">MODE {MODE_LABEL[mode]} · {forced ? 'FORCÉ' : 'AUTO'}</span>
             </div>
           </div>
 
@@ -100,7 +116,7 @@ export default function App() {
           </nav>
         </header>
 
-        <main className="grid pagein">
+        <main className="grid pagein" ref={gridRef}>
           <div className="col">
             <Press />
             <Bluesky />
