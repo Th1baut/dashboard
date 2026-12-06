@@ -121,6 +121,25 @@ export interface WasteData {
   knownUntil: string;      // AAAA-MM-JJ : dernier jour calculé (open data, puis règles de secours) ; au-delà, inconnu
 }
 
+// ---- data/agenda.json : aujourd'hui et demain (collectors/agenda.mjs) ----
+export type AgendaCal = 'pro' | 'perso'; // pro = bleu #1F5F8F, perso = orange #C8622E
+
+export interface AgendaEvent {
+  id: string;      // empreinte courte (hash de UID + début), jamais l'UID brut
+  cal: AgendaCal;
+  title: string;   // 80 caractères max
+  start: string;   // ISO avec décalage, heure de Paris ; AAAA-MM-JJ si journée entière
+  end: string;     // idem ; pour une journée entière, date de fin exclue (convention iCalendar)
+  allDay: boolean;
+}
+
+export interface AgendaData {
+  updatedAt: string;
+  days: string[];        // aujourd'hui et demain, Paris (AAAA-MM-JJ)
+  events: AgendaEvent[]; // journées entières d'abord, puis par heure de début
+  missing?: AgendaCal[]; // agenda configuré mais illisible à ce passage
+}
+
 // ---- data/notion.json : prochaines tâches du Backlog « Dashboard maison » (collectors/notion.mjs) ----
 export type TaskStatus = 'À faire' | 'En cours'; // les Bloqué ne sont jamais dans `next`
 

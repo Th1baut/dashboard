@@ -95,6 +95,22 @@ jobs:
           NOTION_TOKEN: ${{ secrets.NOTION_TOKEN }}
         run: node collectors/notion.mjs web/dist/data
 
+      - name: Collecteur agenda
+        id: agenda
+        continue-on-error: true
+        env:
+          AGENDA_PERSO_ICS_URLS: ${{ secrets.AGENDA_PERSO_ICS_URLS }}
+        # Dépôt public, journaux publics : chaque lien est masqué avant tout, pas de set -x.
+        run: |
+          # Masque la forme saisie (sans \r ni espaces) et la forme https:// réellement utilisée.
+          printf '%s\n' "$AGENDA_PERSO_ICS_URLS" | tr -d '\r' | while IFS= read -r ligne; do
+            ligne=$(printf '%s' "$ligne" | sed 's/^[[:space:]]*//;s/[[:space:]]*$//')
+            [ -z "$ligne" ] && continue
+            echo "::add-mask::$ligne"
+            echo "::add-mask::${ligne/#webcal:\/\//https://}"
+          done
+          node collectors/agenda.mjs web/dist/data
+
       - name: Installer lftp
         run: sudo apt-get update -qq && sudo apt-get install -y -qq lftp
 
@@ -177,6 +193,10 @@ jobs:
       - name: Signaler le collecteur Notion en échec
         if: steps.notion.outcome == 'failure'
         run: echo "::warning::Le collecteur Notion a échoué ; les anciennes tâches du Backlog restent en ligne."
+
+      - name: Signaler le collecteur agenda en échec
+        if: steps.agenda.outcome == 'failure'
+        run: echo "::warning::Le collecteur agenda a échoué ; l'ancien agenda reste en ligne."
 
       - name: Signaler le collecteur GitHub en échec
         if: steps.github.outcome == 'failure'
