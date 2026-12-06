@@ -199,8 +199,10 @@ a { color: var(--blue); text-decoration: none; }
 .steam-price s { font-size: 14px; color: #C9D2D8; }
 .steam-cut { color: #E8895A; }
 .steam-low { font-size: 12px; letter-spacing: .1em; color: #C9D2D8; }
-.steam-dots { display: flex; justify-content: center; }
-.steam-dots button { width: 44px; height: 44px; padding: 0; border: 0; background: none; cursor: pointer; display: flex; align-items: center; justify-content: center; }
-.steam-dots span { width: 24px; height: 4px; background: #6A574B; transition: background-color 400ms ease, width 400ms ease; }
-.steam-dots .on span { width: 36px; background: var(--orange); }
+/* Segments qui se partagent la largeur de la colonne : jamais de débordement, quel que soit le nombre de jeux.
+   shortcut: au-delà de ~6 jeux un segment fait moins de 44 px de large (la hauteur reste 44 px), à revoir si la wishlist grossit. */
+.steam-dots { display: flex; justify-content: center; gap: 6px; }
+.steam-dots button { flex: 1 1 0; min-width: 0; max-width: 64px; height: 44px; padding: 0; border: 0; background: none; cursor: pointer; display: flex; align-items: center; }
+.steam-dots span { width: 100%; height: 8px; border-radius: 2px; background: #6A574B; transition: background-color 400ms ease, height 400ms ease; }
+.steam-dots .on span { height: 12px; background: var(--orange); }
 .steam-dots button:focus-visible { outline: 2px solid var(--blue); outline-offset: -4px; }
