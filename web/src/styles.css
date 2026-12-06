@@ -86,7 +86,7 @@ a { color: var(--blue); text-decoration: none; }
 .col { display: flex; flex-direction: column; gap: 12px; min-width: 0; }
 .directive {
   display: flex; align-items: center; gap: 8px; background: var(--steel);
-  padding: 7px 12px; border-radius: 3px 3px 12px 3px; font-size: 18px; font-weight: 700; letter-spacing: .03em;
+  padding: 7px 12px; border-radius: 3px 3px 12px 3px; font-size: 18px; font-weight: 700; letter-spacing: .03em; color: var(--ink);
 }
 .directive-dots { height: 14px; border-left: 3px dotted var(--ink); }
 .panel { border-radius: 3px 18px 3px 3px; padding: 12px 16px; display: flex; flex-direction: column; gap: 8px; }
@@ -148,6 +148,28 @@ a { color: var(--blue); text-decoration: none; }
 @media (prefers-reduced-motion: reduce) {
   .press-title { white-space: normal; display: -webkit-box; -webkit-line-clamp: 2; line-clamp: 2; -webkit-box-orient: vertical; }
 }
+
+/* ---------- Bluesky top 5 ---------- */
+.bsky { flex: 2; }
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+@media (min-width: 901px) { .bsky { min-height: 0; } .bsky-list { flex: 1; } }
+.bsky-sub { font-size: 12px; letter-spacing: .12em; color: #C9D2D8; }
+.bsky-empty { color: #C9D2D8; }
+.bsky-list { list-style: none; margin: 0; padding: 0; overflow-y: auto; min-height: 0; }
+.bsky-item { border-top: 1px solid #FFFFFF22; border-left: 4px solid transparent; transition: background-color 1.5s ease, border-color 1.5s ease; }
+.bsky-item a { display: flex; gap: 10px; min-height: 44px; padding: 2px 8px; color: inherit; text-decoration: none; }
+.bsky-item a:hover, .bsky-item a:focus-visible { background: #FFFFFF12; }
+.bsky-rank { flex: none; width: 24px; font-size: 24px; font-weight: 700; line-height: 1; color: #E8895A; }
+.bsky-body { min-width: 0; flex: 1; display: flex; flex-direction: column; justify-content: center; }
+.bsky-meta { display: flex; align-items: center; justify-content: space-between; gap: 10px; font-size: 13px; color: #C9D2D8; }
+.bsky-who { min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.bsky-meta b { color: #F3EEE8; font-size: 15px; letter-spacing: .04em; text-transform: uppercase; }
+.bsky-text { flex: none; font-size: 14px; line-height: 1.35; }
+/* animations réduites : le texte reste sur 1 ligne pour que les 5 messages tiennent */
+@media (prefers-reduced-motion: reduce) { .bsky-text { -webkit-line-clamp: 1; line-clamp: 1; } }
+.bsky-stats { display: flex; gap: 14px; font-size: 13px; color: #C9D2D8; }
+.bsky-stats span { display: inline-flex; align-items: center; gap: 4px; }
+.bsky-item.new { background: #C8622E33; border-left-color: var(--orange); animation: press-in 900ms cubic-bezier(.2, .7, .2, 1); }
 
 /* ---------- Bandeau de vigilance ---------- */
 .alerts { display: flex; align-items: center; gap: 14px; min-height: 52px; padding: 4px 4px 4px 16px; border-radius: 4px 14px 4px 4px; color: var(--ink); overflow: hidden; }

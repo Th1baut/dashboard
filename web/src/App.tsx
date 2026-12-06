@@ -6,7 +6,8 @@ import { WeatherIcon } from './components/WeatherIcon';
 import { Rolling } from './components/Rolling';
 import { Alerts } from './components/Alerts';
 import { Press } from './components/Press';
-import { Directive, Upcoming } from './components/Panel';
+import { Bluesky } from './components/Bluesky';
+import { Directive } from './components/Panel';
 
 const pad = (n: number) => String(n).padStart(2, '0');
 const hm = (iso: string) => iso.slice(11, 16);
@@ -97,7 +98,7 @@ export default function App() {
         <main className="grid pagein">
           <div className="col">
             <Press />
-            <Upcoming dark title="BLUESKY · TOP 5" version="V0.2" note="Les 5 messages les plus aimés et republiés de tes abonnements sur les 10 dernières heures." />
+            <Bluesky />
           </div>
           <div className="col">
             <Directive>DIRECTIVE : AGENDA</Directive>
