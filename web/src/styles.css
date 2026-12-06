@@ -21,6 +21,8 @@ body {
   -webkit-tap-highlight-color: transparent;
   overscroll-behavior: none;
 }
+/* Bande de la hauteur de la marge haute de .layout : bloque le flou iOS sans rien masquer. */
+.edge-bar { position: fixed; top: 0; left: 0; right: 0; height: 20px; background: var(--sand); z-index: 10; }
 .c { font-family: 'Barlow Condensed', 'Barlow', sans-serif; }
 a { color: var(--blue); text-decoration: none; }
 
@@ -296,3 +298,22 @@ a { color: var(--blue); text-decoration: none; }
 .ag-legend { margin: 0; display: flex; gap: 14px; font-size: 13px; letter-spacing: .06em; color: var(--ink-soft); }
 .ag-legend .ag-dot { display: inline-block; width: 8px; height: 8px; border: 0; margin-right: 5px; }
 @media (min-width: 901px) { .agenda { flex: 1; min-height: 0; } }
+
+/* Écriture d'agenda (build avec VITE_AGENDA_ECRITURE=1 seulement) */
+.ag-ev { position: relative; }
+.ag-open { position: absolute; inset: 0; width: 100%; background: transparent; border: 0; padding: 0; cursor: pointer; }
+.ag-open:focus-visible, .ag-btn:focus-visible, .ag-add:focus-visible { outline: 2px solid #fff; outline-offset: -4px; }
+.ag-add { align-self: flex-start; display: inline-flex; align-items: center; gap: 8px; min-height: 44px; margin: 0 0 6px 10px; padding: 0 16px; font-size: 15px; letter-spacing: .1em; background: var(--blue); color: #fff; border: 1.5px solid #fff; border-radius: 2px; cursor: pointer; }
+.ag-modal { position: fixed; inset: 0; z-index: 50; display: flex; align-items: center; justify-content: center; padding: 16px; background: #1B2630B3; }
+.ag-fiche { width: min(440px, 100%); max-height: 100%; overflow-y: auto; display: flex; flex-direction: column; gap: 12px; padding: 20px; background: var(--slate); color: #F3EEE8; border-radius: 2px; }
+.ag-fiche-titre { margin: 0; font-size: 18px; letter-spacing: .12em; }
+.ag-champ { display: flex; flex-direction: column; gap: 4px; font-size: 14px; }
+.ag-champ input[type="text"], .ag-champ input[type="date"], .ag-champ input[type="datetime-local"] { min-height: 44px; padding: 0 10px; font: inherit; font-size: 16px; color: var(--ink); background: var(--paper); border: 1.5px solid #fff; border-radius: 2px; }
+.ag-check { display: flex; align-items: center; gap: 10px; min-height: 44px; font-size: 15px; }
+.ag-check input { width: 24px; height: 24px; }
+.ag-btn { display: flex; align-items: center; justify-content: center; min-height: 44px; padding: 0 16px; font-size: 15px; letter-spacing: .1em; color: #fff; background: transparent; border: 1.5px solid #fff; border-radius: 2px; text-decoration: none; cursor: pointer; }
+.ag-btn-main { background: var(--blue); }
+.ag-btn-danger { background: #A8431B; }
+.ag-btn:disabled { opacity: .6; cursor: default; }
+.ag-erreur { margin: 0; padding: 8px 10px; font-size: 14px; color: var(--ink); background: var(--paper); border-left: 4px solid var(--orange); }
+.ag-msg, .ag-lecture, .ag-aide { margin: 0; font-size: 15px; }
