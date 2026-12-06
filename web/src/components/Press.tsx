@@ -57,7 +57,7 @@ export function Press() {
             <li key={it.id} className={fresh.has(it.id) ? 'press-item new' : 'press-item'}>
               <a href={it.url} target="_blank" rel="noopener noreferrer">
                 <abbr className={`press-src c ${it.source}`} title={SOURCES[it.source]?.[1]}>{SOURCES[it.source]?.[0] ?? it.source}</abbr>
-                <span className={n === active ? 'press-title run' : 'press-title'}>{it.title}</span>
+                <span className={active.has(n) ? 'press-title run' : 'press-title'}>{it.title}</span>
               </a>
             </li>
           ))}

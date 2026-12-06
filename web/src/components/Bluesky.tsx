@@ -79,7 +79,7 @@ export function Bluesky() {
                     <span><svg {...icon}><path d="M17 3l4 4-4 4" /><path d="M3 11V9a2 2 0 0 1 2-2h16" /><path d="M7 21l-4-4 4-4" /><path d="M21 13v2a2 2 0 0 1-2 2H3" /></svg>{p.reposts}<span className="sr-only"> republications</span></span>
                   </span>
                   </span>
-                  <span className={offset + n === active ? 'press-title bsky-text run' : 'press-title bsky-text'}>{p.text}</span>
+                  <span className={active.has(offset + n) ? 'press-title bsky-text run' : 'press-title bsky-text'}>{p.text}</span>
                 </span>
               </a>
             </li>
