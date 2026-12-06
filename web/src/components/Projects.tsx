@@ -78,9 +78,9 @@ function Tasks({ d, now, filled }: { d: NotionData; now: Date; filled: boolean }
           <div className="proj-fill" style={{ width: filled ? `${pct}%` : '0%' }} />
         </div>
         <span className="proj-count"><Rolling value={String(filled ? d.done : 0).padStart(String(d.total).length, '0')} /> / {d.total}</span>
-        {d.blocked > 0 && <span className="proj-blocked">{d.blocked} bloquée{d.blocked > 1 ? 's' : ''}</span>}
+        {stale(d.updatedAt, now) ? <span className="proj-blocked">PLUS À JOUR</span>
+          : d.blocked > 0 && <span className="proj-blocked">{d.blocked} bloquée{d.blocked > 1 ? 's' : ''}</span>}
       </div>
-      {stale(d.updatedAt, now) && <p className="proj-stale c">PLUS À JOUR · tâches anciennes</p>}
     </div>
   );
 }
@@ -93,11 +93,10 @@ function Repos({ d, now }: { d: GithubData; now: Date }) {
           <span className="c proj-repo-name">{r.name}</span>
           <span className="proj-commit">{r.lastCommit ? `${r.lastCommit.message}` : 'Aucun commit'}</span>
           <span className="c proj-repo-meta">
-            {ago(r.lastCommit?.date ?? r.pushedAt, now)} · {r.openPulls} PR · {r.openIssues} issue{r.openIssues > 1 ? 's' : ''}
+            {stale(d.updatedAt, now) ? <span className="proj-blocked">PLUS À JOUR</span> : ago(r.lastCommit?.date ?? r.pushedAt, now)} · {r.openPulls} PR · {r.openIssues} issue{r.openIssues > 1 ? 's' : ''}
           </span>
         </a>
       ))}
-      {stale(d.updatedAt, now) && <p className="proj-stale c">PLUS À JOUR · activité ancienne</p>}
     </div>
   );
 }

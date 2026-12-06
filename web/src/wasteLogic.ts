@@ -3,9 +3,7 @@ import type { WasteData, WastePickup } from './types';
 // Réglages (futur déplacement vers la page Réglages)
 export const ALERT_FROM_HOUR = 17; // la veille d'une collecte, le bandeau apparaît à partir de cette heure
 export const STALE_HOURS = 26; // JSON plus vieux que ça : « plus à jour »
-export const BIN_LABEL = { ordures: 'BAC NOIR', emballages: 'BAC JAUNE' } as const;
 export const BIN_PATH = 'M5 7h14M9 7V4h6v3M7 7l1 13h8l1-13M10 11v5M14 11v5';
-export const KIND_LABEL = { ordures: 'ordures', emballages: 'emballages' } as const;
 
 export type WasteState =
   | { mode: 'tonight'; kinds: WastePickup['kind'][]; next: WastePickup[]; alert: boolean; date: string }
@@ -16,7 +14,7 @@ export type WasteState =
 const p2 = (n: number) => String(n).padStart(2, '0');
 /** AAAA-MM-JJ en heure locale de l'appareil. */
 export const ymd = (d: Date) => `${d.getFullYear()}-${p2(d.getMonth() + 1)}-${p2(d.getDate())}`;
-export const slotText = (p: WastePickup) => `${Number(p.from.slice(0, 2))} h – ${Number(p.to.slice(0, 2))} h`;
+const slotText = (p: WastePickup) => `${Number(p.from.slice(0, 2))} h – ${Number(p.to.slice(0, 2))} h`;
 const hhmm = (d: Date) => `${p2(d.getHours())}:${p2(d.getMinutes())}`;
 
 /** Calcule l'état du bloc Collecte. Les créneaux varient (ordures 5 h – 13 h, emballages parfois 13 h – 19 h) : on se fie à from/to de chaque passage. */
@@ -50,4 +48,3 @@ export function wasteAlertText(data: WasteData | null, now: Date): { id: string;
   return { id, head: 'CE MATIN', text: `${s.before ? `Passage dès ${s.from}` : 'Passage en cours'} : ${bins}` };
 }
 
-export const isStale = (data: WasteData, now: Date) => now.getTime() - Date.parse(data.updatedAt) > STALE_HOURS * 3600e3;

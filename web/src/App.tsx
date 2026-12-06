@@ -8,7 +8,6 @@ import { Alerts } from './components/Alerts';
 import { Press } from './components/Press';
 import { Bluesky } from './components/Bluesky';
 import { Steam } from './components/Steam';
-import { Waste } from './components/Waste';
 import { wasteAlertText } from './wasteLogic';
 import type { WasteData } from './types';
 import { Directive } from './components/Panel';
@@ -27,7 +26,7 @@ export default function App() {
   const now = useNow();
   const { data: w, error } = useJson<WeatherData>('data/weather.json', 10 * 60 * 1000);
 
-  const { data: waste, error: wasteError } = useJson<WasteData>('data/waste.json', 30 * 60 * 1000);
+  const { data: waste } = useJson<WasteData>('data/waste.json', 30 * 60 * 1000);
   const cur = w ? describeWeather(w.current.code) : null;
   const tom = w ? describeWeather(w.tomorrow.code) : null;
   const updated = w ? new Date(w.updatedAt) : null;
@@ -111,7 +110,6 @@ export default function App() {
             <div className="placeholder">L’agenda pro et perso arrivera avec le NAS (V0.5), pour ne pas exposer ton agenda sur un serveur public.</div>
           </div>
           <div className="col">
-            <Waste data={waste} error={wasteError} now={now} />
             <Projects now={now} />
             <Steam />
             <section className="panel panel-dark nas">
