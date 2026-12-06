@@ -43,7 +43,7 @@ jobs:
 
       # Si un test casse, on n'écrase pas les données en ligne.
       - name: Tests des collecteurs
-        run: node --test "collectors/*.test.mjs" web/src/modes.test.mjs web/src/stale.test.mjs
+        run: node --test "collectors/*.test.mjs" web/src/modes.test.mjs web/src/stale.test.mjs web/src/recettesLogic.test.mjs
 
       - name: Collecteur réglages
         id: reglages
@@ -118,6 +118,16 @@ jobs:
             echo "::add-mask::${ligne/#webcal:\/\//https://}"
           done
           node collectors/agenda.mjs web/dist/data
+
+      - name: Collecteur recettes
+        id: recettes
+        continue-on-error: true
+        env:
+          RECETTES_SHEET_ID: ${{ secrets.RECETTES_SHEET_ID }}
+        # Dépôt public, journaux publics : l'identifiant du tableur est masqué avant tout.
+        run: |
+          echo "::add-mask::$(printf '%s' "$RECETTES_SHEET_ID" | tr -d '\r' | sed 's/^[[:space:]]*//;s/[[:space:]]*$//')"
+          node collectors/recettes.mjs web/dist/data
 
       - name: Installer lftp
         run: sudo apt-get update -qq && sudo apt-get install -y -qq lftp
@@ -205,6 +215,10 @@ jobs:
       - name: Signaler le collecteur agenda en échec
         if: steps.agenda.outcome == 'failure'
         run: echo "::warning::Le collecteur agenda a échoué ; l'ancien agenda reste en ligne."
+
+      - name: Signaler le collecteur recettes en échec
+        if: steps.recettes.outcome == 'failure'
+        run: echo "::warning::Le collecteur recettes a échoué ; les anciennes recettes restent en ligne."
 
       - name: Signaler le collecteur GitHub en échec
         if: steps.github.outcome == 'failure'

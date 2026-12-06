@@ -193,3 +193,19 @@ export interface ReglagesData {
   modes: { matin: number; journee: number; soir: number }; // heures de début, 0 à 23
   collecte: { secteur: string; joursAffiches: number; secours: ReglesSecours[] };
 }
+
+// Recettes (collectors/recettes.mjs → data/recettes.json), tâche 33
+export type Saison = 'hiver' | 'printemps' | 'ete' | 'automne';
+
+export interface Recette {
+  id: string;     // empreinte du nom normalisé
+  nom: string;    // 80 caractères max
+  lien?: string;  // https seulement
+}
+
+export interface RecettesData {
+  updatedAt: string;
+  saison: Saison;
+  plats: Recette[]; // plats de la saison, sans doublon, triés par nom
+  extras: { titre: string; recettes: Recette[] }[]; // « Pour <Prénom> », Dessert, Apéro, dans l'ordre d'affichage
+}

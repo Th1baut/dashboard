@@ -28,6 +28,7 @@ Sur OVH, c'est GitHub Actions qui lance les collecteurs ; sur le NAS, ce sera un
 | Activité GitHub (dépôt dashboard) | API REST GitHub, sans clé ; `GITHUB_TOKEN` fourni par Actions (facultatif) | V0.3 |
 | Déchets Aytré | open data CdA La Rochelle | V0.3 |
 | Agenda perso et enfant (aujourd'hui et demain) | liens « Calendrier public » iCloud, secrets `AGENDA_PERSO_ICS_URLS` et `AGENDA_ENFANT_ICS_URLS` (un lien par ligne, `webcal://` accepté) ; l'agenda pro attend le NAS | V0.5 |
+| Recettes de saison (plats, extras, desserts, apéros) | export CSV Google Sheets (tableur partagé par lien, sans clé), secret `RECETTES_SHEET_ID` (partie entre `/d/` et `/edit`) | V0.6 |
 | NAS (stockage, services) | Uptime Kuma, API du NAS | V0.4 |
 | Agenda, Courses & repas | iCloud, Rappels (raccourcis iOS) | V0.5–V0.6, sur le NAS |
 

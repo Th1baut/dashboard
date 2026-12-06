@@ -13,6 +13,7 @@ import type { WasteData, ReglagesData } from './types';
 import { Reglages } from './components/Reglages';
 import { Projects } from './components/Projects';
 import { Agenda } from './components/Agenda';
+import { Repas } from './components/Repas';
 import { isStale, staleLabel, STALE_FAST_H } from './stale';
 import { modeFor, forcedMode, validHours, MODE_LABEL } from './modes';
 
@@ -28,7 +29,7 @@ export default function App() {
 
   const { data: waste } = useJson<WasteData>('data/waste.json', 30 * 60 * 1000);
   const { data: reg, error: regError } = useJson<ReglagesData>('data/reglages.json', 30 * 60 * 1000);
-  const [page, setPage] = useState<'accueil' | 'reglages'>('accueil');
+  const [page, setPage] = useState<'accueil' | 'reglages' | 'repas'>('accueil');
   useEffect(() => {
     if (page === 'accueil') return;
     const id = setTimeout(() => setPage('accueil'), SETTINGS_TIMEOUT_MS);
@@ -120,7 +121,7 @@ export default function App() {
             <button className={page === 'accueil' ? 'tab active' : 'tab'} aria-label="Accueil" aria-current={page === 'accueil' ? 'page' : undefined} onClick={() => setPage('accueil')}>
               <svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z" /></svg>
             </button>
-            <button className="tab" disabled aria-label="Courses et repas (bientôt)" title="Courses & repas — arrive avec le NAS">
+            <button className={page === 'repas' ? 'tab active' : 'tab'} aria-label="Courses et repas" aria-current={page === 'repas' ? 'page' : undefined} onClick={() => setPage(page === 'repas' ? 'accueil' : 'repas')}>
               <svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M3 6h18l-2 11H5z" /><path d="M8 6l2-3M16 6l-2-3" /></svg>
             </button>
             <button className={page === 'reglages' ? 'tab active' : 'tab'} aria-label="Réglages" aria-current={page === 'reglages' ? 'page' : undefined} onClick={() => setPage(page === 'reglages' ? 'accueil' : 'reglages')}>
@@ -129,7 +130,7 @@ export default function App() {
           </nav>
         </header>
 
-        {page === 'reglages' ? <Reglages data={reg} error={regError} mode={mode} /> : (
+        {page === 'reglages' ? <Reglages data={reg} error={regError} mode={mode} /> : page === 'repas' ? <Repas now={now} /> : (
         <main className="grid pagein" ref={gridRef}>
           <div className="col">
             <Press />
