@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { useJson } from '../hooks';
+import { BIN_PATH } from '../wasteLogic';
 import type { VigilanceAlert, VigilanceData, VigilanceLevel, VigilancePhenomenon } from '../types';
 
 const LABEL: Record<VigilancePhenomenon, string> = {
@@ -37,16 +38,18 @@ export function mergeAlerts(alerts: VigilanceAlert[], now: number): VigilanceAle
 const readClosed = (): string[] => { try { return JSON.parse(localStorage.getItem(KEY) ?? '[]'); } catch { return []; } };
 
 /** Bandeau de vigilance Météo-France : rien tant qu'il n'y a pas d'alerte visible. */
-export function Alerts() {
+/** `waste` : alerte « poubelle » (voir wasteAlertText), affichée après les vigilances. */
+export function Alerts({ waste = null }: { waste?: { id: string; head: string; text: string } | null }) {
   const { data } = useJson<VigilanceData>('data/vigilance.json', 10 * 60 * 1000);
   const [closed, setClosed] = useState<string[]>(readClosed);
   const [i, setI] = useState(0);
 
-  const all = data ? mergeAlerts(data.alerts, Date.now()) : [];
-  const shown = all.filter((a) => !closed.includes(a.id));
+  const vig = data ? mergeAlerts(data.alerts, Date.now()) : [];
+  const all = [...vig.map((a) => a.id), ...(waste ? [waste.id] : [])];
+  const shown = all.filter((x) => !closed.includes(x));
 
   // Oublie les id qui ne sont plus dans le JSON.
-  const allKey = all.map((a) => a.id).join('|');
+  const allKey = all.join('|');
   useEffect(() => {
     if (!data) return;
     const ids = allKey ? allKey.split('|') : [];
@@ -64,25 +67,35 @@ export function Alerts() {
   }, []);
 
   if (!shown.length) return null;
-  const a = shown[i % shown.length];
-  const end = new Date(a.end);
+  const id = shown[i % shown.length];
+  const a = vig.find((v) => v.id === id);
+  const end = new Date(a?.end ?? 0);
   const tomorrow = new Date(); tomorrow.setDate(tomorrow.getDate() + 1);
   const endDay = end.toDateString() === new Date().toDateString() ? ''
     : end.toDateString() === tomorrow.toDateString() ? 'demain '
     : `${end.toLocaleDateString('fr-FR', { weekday: 'long' })} `;
   const until = `jusqu'à ${endDay}${pad(end.getHours())}:${pad(end.getMinutes())}`;
   const close = () => {
-    const next = [...closed, a.id];
+    const next = [...closed, id];
     setClosed(next);
     try { localStorage.setItem(KEY, JSON.stringify(next)); } catch { /* stockage indisponible */ }
   };
 
   return (
-    <section className={`alerts ${a.level}`} aria-label="Vigilance Météo-France">
-      <svg className="alerts-icon" aria-hidden="true" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d={ICON[a.phenomenon]} /></svg>
-      <div className="alerts-row" key={a.id}>
-        <span className="c alerts-level">VIGILANCE {a.level.toUpperCase()}</span>
-        <span className="alerts-text">{LABEL[a.phenomenon]}{a.day === 'J1' && <b className="c"> · DEMAIN</b>} · {until}</span>
+    <section className={`alerts ${a ? a.level : 'dechets'}`} aria-label={a ? 'Vigilance Météo-France' : 'Collecte des déchets'}>
+      <svg className="alerts-icon" aria-hidden="true" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d={a ? ICON[a.phenomenon] : BIN_PATH} /></svg>
+      <div className="alerts-row" key={id}>
+        {a ? (
+          <>
+            <span className="c alerts-level">VIGILANCE {a.level.toUpperCase()}</span>
+            <span className="alerts-text">{LABEL[a.phenomenon]}{a.day === 'J1' && <b className="c"> · DEMAIN</b>} · {until}</span>
+          </>
+        ) : (
+          <>
+            <span className="c alerts-level">{waste?.head}</span>
+            <span className="alerts-text">{waste?.text}</span>
+          </>
+        )}
       </div>
       {shown.length > 1 && <span className="c alerts-count" aria-label={`Alerte ${(i % shown.length) + 1} sur ${shown.length}`}>{(i % shown.length) + 1} / {shown.length}</span>}
       <button className="alerts-close" onClick={close} aria-label="Fermer cette alerte">

@@ -8,6 +8,9 @@ import { Alerts } from './components/Alerts';
 import { Press } from './components/Press';
 import { Bluesky } from './components/Bluesky';
 import { Steam } from './components/Steam';
+import { Waste } from './components/Waste';
+import { wasteAlertText } from './wasteLogic';
+import type { WasteData } from './types';
 import { Directive } from './components/Panel';
 
 const pad = (n: number) => String(n).padStart(2, '0');
@@ -23,6 +26,7 @@ export default function App() {
   const now = useNow();
   const { data: w, error } = useJson<WeatherData>('data/weather.json', 10 * 60 * 1000);
 
+  const { data: waste, error: wasteError } = useJson<WasteData>('data/waste.json', 30 * 60 * 1000);
   const cur = w ? describeWeather(w.current.code) : null;
   const tom = w ? describeWeather(w.tomorrow.code) : null;
   const updated = w ? new Date(w.updatedAt) : null;
@@ -44,7 +48,7 @@ export default function App() {
       </svg>
 
       <div className="layout">
-        <Alerts />
+        <Alerts waste={wasteAlertText(waste, now)} />
         <header className="top">
           <div className="weather">
             <Gauge label="TEMP.">{w ? <><Rolling value={String(Math.round(w.current.temp))} />°</> : '–'}</Gauge>
@@ -106,6 +110,7 @@ export default function App() {
             <div className="placeholder">L’agenda pro et perso arrivera avec le NAS (V0.5), pour ne pas exposer ton agenda sur un serveur public.</div>
           </div>
           <div className="col">
+            <Waste data={waste} error={wasteError} now={now} />
             <Directive>PROJETS · PROCHAINE TÂCHE</Directive>
             <div className="placeholder">Tâches Notion et activité GitHub (V0.3).</div>
             <Steam />
@@ -122,7 +127,7 @@ export default function App() {
             <span className={error ? 'live off' : 'live'} />
             {error ? 'SOURCE INJOIGNABLE' : updated ? `MÉTÉO · MAJ ${pad(updated.getHours())}:${pad(updated.getMinutes())}` : 'CHARGEMENT'}
           </span>
-          <span className="credit">Météo : Open-Meteo · V0.1</span>
+          <span className="credit">Météo : Open-Meteo · Collecte : open data agglo de La Rochelle · V0.3</span>
         </footer>
       </div>
     </div>
