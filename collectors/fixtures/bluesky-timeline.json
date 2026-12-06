@@ -4,7 +4,7 @@
     {
       "post": {
         "uri": "at://did:plc:aaaa/app.bsky.feed.post/3kaaa",
-        "author": { "handle": "alice.example.com", "displayName": "Alice" },
+        "author": { "handle": "alice.example.com", "displayName": "Alice", "viewer": { "following": "at://did:plc:self/app.bsky.graph.follow/3kfol" } },
         "record": { "text": "Post récent, populaire.", "createdAt": "2026-12-06T10:00:00.000Z" },
         "likeCount": 10, "repostCount": 4, "indexedAt": "2026-12-06T10:00:01.000Z"
       }

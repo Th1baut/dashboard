@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { useJson, useTelex } from '../hooks';
-import type { BlueskyData } from '../types';
+import type { BlueskyData, BlueskyPost } from '../types';
 import { Directive } from './Panel';
 
 const HIGHLIGHT_MS = 8000;
@@ -20,14 +20,14 @@ export function Bluesky() {
   const { data, error } = useJson<BlueskyData>('data/bluesky.json', 5 * 60 * 1000);
   const seen = useRef<Set<string> | null>(null);
   const timers = useRef<number[]>([]);
-  const listRef = useRef<HTMLOListElement>(null);
+  const listRef = useRef<HTMLDivElement>(null);
   const [fresh, setFresh] = useState<Set<string>>(new Set());
 
   useEffect(() => () => timers.current.forEach(clearTimeout), []);
 
   useEffect(() => {
     if (!data) return;
-    const ids = data.posts.map((p) => p.uri);
+    const ids = [...(data.followed ?? []), ...data.posts].map((p) => p.uri);
     if (seen.current) {
       const added = ids.filter((id) => !seen.current!.has(id));
       if (added.length) {
@@ -38,23 +38,34 @@ export function Bluesky() {
     seen.current = new Set(ids);
   }, [data]);
 
-  const active = useTelex(listRef, '.press-title', data?.posts.map((p) => p.uri).join('|'));
+  const valid = (list?: BlueskyPost[]) => (list ?? []).filter((p) => /^https:\/\/bsky\.app\//.test(p.url));
+  const groups = [
+    { title: 'COMPTES SUIVIS', posts: valid(data?.followed) },
+    { title: 'POPULAIRES DANS MON FIL', posts: valid(data?.posts) }
+  ].filter((g) => g.posts.length > 0);
+  const all = groups.flatMap((g) => g.posts);
+  const active = useTelex(listRef, '.press-title', all.map((p) => p.uri).join('|') || undefined);
   const up = data ? new Date(data.updatedAt) : null;
   const label = !error ? (data ? 'EN DIRECT' : 'CHARGEMENT') : up ? `HORS LIGNE · MAJ ${pad(up.getHours())}:${pad(up.getMinutes())}` : 'HORS LIGNE';
-  const posts = (data?.posts ?? []).filter((p) => /^https:\/\/bsky\.app\//.test(p.url));
 
   return (
     <section className="panel panel-dark bsky" aria-label="Bluesky, top 5">
       <Directive>DIRECTIVE : BLUESKY · TOP 5</Directive>
       <div className="panel-head">
-        <span className="c bsky-sub">{data ? `${data.windowHours} DERNIÈRES HEURES` : 'ABONNEMENTS'}</span>
         <span className="c bsky-sub"><span className={error ? 'live off' : 'live'} />{label}</span>
+        <span className="c bsky-sub">{data ? `${data.windowHours} DERNIÈRES HEURES` : 'ABONNEMENTS'}</span>
       </div>
       {!data && <p className="bsky-empty">{error ? 'Bluesky indisponible pour le moment.' : 'Chargement…'}</p>}
-      {data && posts.length === 0 && <p className="bsky-empty">Rien de marquant ces {data.windowHours} dernières heures.</p>}
-      {posts.length > 0 && (
-        <ol className="bsky-list" ref={listRef}>
-          {posts.map((p, n) => (
+      {data && all.length === 0 && <p className="bsky-empty">Rien de marquant ces {data.windowHours} dernières heures.</p>}
+      {all.length > 0 && (
+        <div className="bsky-scroll" ref={listRef}>
+        {groups.map((g, gi) => {
+          const offset = groups.slice(0, gi).reduce((s, x) => s + x.posts.length, 0);
+          return (
+        <div key={g.title}>
+        <h3 className="c bsky-group">{g.title}</h3>
+        <ol className="bsky-list">
+          {g.posts.map((p, n) => (
             <li key={p.uri} className={fresh.has(p.uri) ? 'bsky-item new' : 'bsky-item'}>
               <a href={p.url} target="_blank" rel="noopener noreferrer">
                 <span className="bsky-rank c"><span className="sr-only">rang </span>{n + 1}</span>
@@ -66,12 +77,16 @@ export function Bluesky() {
                     <span><svg {...icon}><path d="M17 3l4 4-4 4" /><path d="M3 11V9a2 2 0 0 1 2-2h16" /><path d="M7 21l-4-4 4-4" /><path d="M21 13v2a2 2 0 0 1-2 2H3" /></svg>{p.reposts}<span className="sr-only"> republications</span></span>
                   </span>
                   </span>
-                  <span className={n === active ? 'press-title bsky-text run' : 'press-title bsky-text'}>{p.text}</span>
+                  <span className={offset + n === active ? 'press-title bsky-text run' : 'press-title bsky-text'}>{p.text}</span>
                 </span>
               </a>
             </li>
           ))}
         </ol>
+        </div>
+          );
+        })}
+        </div>
       )}
     </section>
   );

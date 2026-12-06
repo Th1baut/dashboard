@@ -62,7 +62,8 @@ export interface BlueskyPost {
 export interface BlueskyData {
   updatedAt: string;
   windowHours: number; // 10
-  posts: BlueskyPost[]; // 0 à 5, déjà classés (likes + reposts décroissants) ; rang = position + 1
+  followed?: BlueskyPost[]; // 0 à 5, auteurs suivis seulement, même classement (absent des anciens JSON)
+  posts: BlueskyPost[]; // 0 à 5, déjà classés (likes + reposts décroissants), sans les posts de followed ; rang = position + 1
 }
 
 // ---- data/steam.json : jeux de la wishlist au plus bas historique Steam (collectors/steam.mjs) ----

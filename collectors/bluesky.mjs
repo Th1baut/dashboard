@@ -1,4 +1,4 @@
-// Collecteur Bluesky : top 5 des posts du fil « abonnements » sur 10 h → <sortie>/bluesky.json
+// Collecteur Bluesky : top 5 des comptes suivis + top 5 du fil « abonnements » sur 10 h → <sortie>/bluesky.json
 // Doc : https://docs.bsky.app/docs/api/app-bsky-feed-get-timeline
 //       https://docs.bsky.app/docs/api/com-atproto-server-create-session
 //       https://docs.bsky.app/docs/advanced-guides/rate-limits (createSession : 30/5 min, 300/jour)
@@ -40,6 +40,7 @@ export function toBluesky(feed, now = new Date(), selfDid) {
   if (!Array.isArray(feed)) throw new Error('fil illisible (feed absent)');
   const cutoff = now.getTime() - WINDOW_HOURS * 3600e3;
   const seen = new Set();
+  const followedUris = new Set();
   const posts = [];
   for (const { post, reply } of feed) {
     if (reply || post?.record?.reply || !post?.uri || seen.has(post.uri)) continue;
@@ -50,6 +51,8 @@ export function toBluesky(feed, now = new Date(), selfDid) {
     seen.add(post.uri);
     const handle = post.author?.handle;
     if (!handle) continue;
+    // viewer.following n'existe que si le titulaire suit l'auteur ; l'URI du suivi n'est pas publiée.
+    if (post.author.viewer?.following) followedUris.add(post.uri);
     posts.push({
       uri: post.uri,
       url: `https://bsky.app/profile/${handle}/post/${post.uri.split('/').pop()}`,
@@ -62,7 +65,10 @@ export function toBluesky(feed, now = new Date(), selfDid) {
     });
   }
   posts.sort((a, b) => b.likes + b.reposts - (a.likes + a.reposts) || b.createdAt.localeCompare(a.createdAt));
-  return { updatedAt: now.toISOString(), windowHours: WINDOW_HOURS, posts: posts.slice(0, TOP) };
+  // followed : auteurs suivis seulement ; posts : top général, sans les posts déjà dans followed.
+  const followed = posts.filter((p) => followedUris.has(p.uri)).slice(0, TOP);
+  const shown = new Set(followed.map((p) => p.uri));
+  return { updatedAt: now.toISOString(), windowHours: WINDOW_HOURS, followed, posts: posts.filter((p) => !shown.has(p.uri)).slice(0, TOP) };
 }
 
 async function getJson(url, init = {}) {

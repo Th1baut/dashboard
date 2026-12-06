@@ -12,11 +12,13 @@ test('exclut réponse, vieux post republié et post > 10 h ; dédoublonne ; gard
   const d = toBluesky(timeline().feed, NOW, SELF);
   assert.equal(d.updatedAt, NOW.toISOString());
   assert.equal(d.windowHours, 10);
-  assert.deepEqual(d.posts.map((p) => p.authorHandle), ['alice.example.com', 'erin.example.com']);
+  assert.deepEqual(d.followed.map((p) => p.authorHandle), ['alice.example.com']);
+  assert.deepEqual(d.posts.map((p) => p.authorHandle), ['erin.example.com']);
 });
 
 test('format : url, nom affiché, compteurs, aucun identifiant ni abonnement', () => {
-  const [p] = toBluesky(timeline().feed, NOW, SELF).posts;
+  const [p] = toBluesky(timeline().feed, NOW, SELF).followed;
+  assert.ok(!JSON.stringify(toBluesky(timeline().feed, NOW, SELF)).includes('graph.follow'));
   assert.equal(p.url, 'https://bsky.app/profile/alice.example.com/post/3kaaa');
   assert.equal(p.authorName, 'Alice');
   assert.equal(p.createdAt, '2026-12-06T10:00:00.000Z');

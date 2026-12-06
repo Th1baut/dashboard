@@ -78,9 +78,9 @@ export default function App() {
               <Rolling value={pad(now.getMinutes())} />
             </div>
             <div className="date-col">
-              <div className="date-labels c"><span>ANNÉE</span><span>MOIS</span><span>JOUR</span></div>
+              <div className="date-labels c"><span>JOUR</span><span>MOIS</span><span>ANNÉE</span></div>
               <div className="date-boxes c">
-                <span>{now.getFullYear()}</span><span>{pad(now.getMonth() + 1)}</span><span>{pad(now.getDate())}</span>
+                <span>{pad(now.getDate())}</span><span>{pad(now.getMonth() + 1)}</span><span>{now.getFullYear()}</span>
               </div>
               <span className="mode c">MODE {modeFor(now.getHours())} · AUTO</span>
             </div>
