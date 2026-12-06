@@ -12,11 +12,11 @@ test('veille avant 17 h : « ce soir » sans alerte bandeau', () => {
   assert.equal(s.mode, 'tonight'); assert.equal(s.alert, false);
 });
 test('veille à 17 h : alerte', () => {
-  assert.equal(wasteAlertText(data, at('2026-12-07T17:00:00'))?.text, 'Sortir le bac gris');
+  assert.equal(wasteAlertText(data, at('2026-12-07T17:00:00'))?.text, 'Sortir le bac noir');
   assert.equal(wasteAlertText(data, at('2026-12-07T17:00:00'))?.id, 'dechets-2026-12-08-ordures');
   assert.equal(wasteAlertText(data, at('2026-12-07T16:59:00')), null);
 });
-test('00 h 30 le jour J : « passage dès 5 h »', () => assert.equal(wasteAlertText(data, at('2026-12-08T00:30:00'))?.text, 'Passage dès 5 h : le bac gris'));
+test('00 h 30 le jour J : « passage dès 5 h »', () => assert.equal(wasteAlertText(data, at('2026-12-08T00:30:00'))?.text, 'Passage dès 5 h : le bac noir'));
 test('jour J avant 13 h : ce matin, alerte', () => {
   assert.equal(wasteState(data, at('2026-12-08T07:00:00')).mode, 'morning');
   assert.equal(wasteAlertText(data, at('2026-12-08T07:00:00'))?.head, 'CE MATIN');
