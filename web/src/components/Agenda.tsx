@@ -64,10 +64,10 @@ type Ouvrir = ((e: AgendaEvent) => void) | undefined;
 
 function AllDay({ ev, onOpen }: { ev: AgendaEvent; onOpen: Ouvrir }) {
   return (
-    <li className="ag-ev ag-allday">
+    <li className={`ag-ev ag-allday cal-${ev.cal}`}>
       {ECRITURE && <Ouvre ev={ev} onOpen={onOpen} />}
       <div className="ag-row">
-        <i className={`ag-dot cal-${ev.cal}`} aria-hidden="true" />
+        <span className="ag-sep" aria-hidden="true">:</span>
         <span className="c ag-time">JOUR</span>
         <span className="ag-title">{ev.title}</span>
       </div>
@@ -78,10 +78,10 @@ function AllDay({ ev, onOpen }: { ev: AgendaEvent; onOpen: Ouvrir }) {
 function Timed({ v, onOpen }: { v: EvView; onOpen: Ouvrir }) {
   const { ev, state } = v;
   return (
-    <li className={`ag-ev ag-${state}`}>
+    <li className={`ag-ev ag-${state} cal-${ev.cal}`}>
       {ECRITURE && <Ouvre ev={ev} onOpen={onOpen} />}
       <div className="ag-row">
-        <i className={`ag-dot cal-${ev.cal}`} aria-hidden="true" />
+        <span className="ag-sep" aria-hidden="true">:</span>
         <span className="c ag-time">{v.early ? '…' : hhmm(ev.start)}</span>
         <span className="ag-title">{ev.title}</span>
       </div>

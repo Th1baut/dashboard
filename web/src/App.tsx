@@ -1,3 +1,4 @@
+import { StalePill } from './components/Panel';
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { useNow, useJson } from './hooks';
 import type { WeatherData } from './types';
@@ -155,7 +156,7 @@ export default function App() {
           <span className="c">
             <span className={error ? 'live off' : 'live'} />
             {error ? 'SOURCE INJOIGNABLE' : updated ? `MÉTÉO · MAJ ${pad(updated.getHours())}:${pad(updated.getMinutes())}` : 'CHARGEMENT'}
-            {w && isStale(w.updatedAt, now, STALE_FAST_H) && <span className="stale-pill c">{staleLabel(w.updatedAt)}</span>}
+            {w && isStale(w.updatedAt, now, STALE_FAST_H) && <StalePill label={staleLabel(w.updatedAt)} />}
           </span>
           <span className="credit">Météo : Open-Meteo · Collecte : open data agglo de La Rochelle · V0.3</span>
         </footer>
