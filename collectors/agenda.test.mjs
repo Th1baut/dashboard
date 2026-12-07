@@ -7,9 +7,9 @@ const cal = (...vevents) => `BEGIN:VCALENDAR\r\nVERSION:2.0\r\n${vevents.map((v)
 const run = (ics, now = '2026-12-06T10:00:00Z') => toAgenda([{ cal: 'perso', texts: [ics] }], [], new Date(now)).events;
 const WEEKLY = 'UID:a1\r\nSUMMARY:Cours\r\nDTSTART;TZID=Europe/Paris:20261102T180000\r\nDTEND;TZID=Europe/Paris:20261102T190000\r\nRRULE:FREQ=WEEKLY;BYDAY=MO';
 
-test('jours : aujourd\'hui et demain à Paris, même si le serveur est en UTC', () => {
+test('jours : aujourd\'hui, demain et après-demain à Paris, même si le serveur est en UTC', () => {
   const d = toAgenda([], [], new Date('2026-12-06T23:30:00Z'));
-  assert.deepEqual(d.days, ['2026-12-07', '2026-12-08']);
+  assert.deepEqual(d.days, ['2026-12-07', '2026-12-08', '2026-12-09']);
   assert.deepEqual(d.events, []);
 });
 
@@ -61,8 +61,8 @@ test('UTC converti en heure de Paris, DURATION sans DTEND', () => {
 
 test('heure d\'été et d\'hiver : l\'événement quotidien de 9 h reste à 9 h', () => {
   const daily = cal('UID:d\r\nSUMMARY:Marche\r\nDTSTART;TZID=Europe/Paris:20260301T090000\r\nDTEND;TZID=Europe/Paris:20260301T093000\r\nRRULE:FREQ=DAILY');
-  assert.deepEqual(run(daily, '2027-03-27T12:00:00Z').map((x) => x.start), ['2027-03-27T09:00:00+01:00', '2027-03-28T09:00:00+02:00']);
-  assert.deepEqual(run(daily, '2026-10-24T12:00:00Z').map((x) => x.start), ['2026-10-24T09:00:00+02:00', '2026-10-25T09:00:00+01:00']);
+  assert.deepEqual(run(daily, '2027-03-27T12:00:00Z').map((x) => x.start), ['2027-03-27T09:00:00+01:00', '2027-03-28T09:00:00+02:00', '2027-03-29T09:00:00+02:00']);
+  assert.deepEqual(run(daily, '2026-10-24T12:00:00Z').map((x) => x.start), ['2026-10-24T09:00:00+02:00', '2026-10-25T09:00:00+01:00', '2026-10-26T09:00:00+01:00']);
 });
 
 test('chevauche minuit : affiché ; fini à minuit pile : absent', () => {

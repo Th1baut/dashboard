@@ -40,7 +40,7 @@ export function agendaView(data: AgendaData, nowMs: number): DayView[] {
   const tomorrow = ymd(new Date(t.getFullYear(), t.getMonth(), t.getDate() + 1));
   // JSON d'hier (collecte pas encore passée ce matin) : on ignore les jours révolus
   const views: DayView[] = data.days.filter((d) => d >= today).map((day) => ({
-    day, label: day === today ? 'AUJOURD’HUI' : day === tomorrow ? 'DEMAIN' : `${day.slice(8)}/${day.slice(5, 7)}`, allDay: [], timed: [],
+    day, label: day === today ? 'AUJOURD’HUI' : day === tomorrow ? 'DEMAIN' : new Date(+day.slice(0, 4), +day.slice(5, 7) - 1, +day.slice(8)).toLocaleDateString('fr-FR', { weekday: 'long' }).toUpperCase(), allDay: [], timed: [],
   }));
   if (!views.length) return views;
   const days = views.map((v) => v.day);

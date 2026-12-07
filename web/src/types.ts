@@ -142,7 +142,7 @@ export type AgendaEcriture =
 
 export interface AgendaData {
   updatedAt: string;
-  days: string[];        // aujourd'hui et demain, Paris (AAAA-MM-JJ)
+  days: string[];        // aujourd'hui, demain et après-demain, Paris (AAAA-MM-JJ)
   events: AgendaEvent[]; // journées entières d'abord, puis par heure de début
   missing?: AgendaCal[]; // agenda configuré mais illisible à ce passage
 }

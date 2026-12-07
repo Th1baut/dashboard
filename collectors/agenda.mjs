@@ -190,7 +190,7 @@ export function expandIcs(text, cal, days) {
  */
 export function toAgenda(lectures, missing = [], now = new Date(), onStats = () => {}) {
   const today = Date.parse(new Intl.DateTimeFormat('en-CA', { timeZone: TZ }).format(now) + 'T00:00:00Z');
-  const days = [isoDate(today), isoDate(today + DAY)];
+  const days = [isoDate(today), isoDate(today + DAY), isoDate(today + 2 * DAY)];
   const events = [];
   for (const { cal, texts } of lectures) {
     const r = texts.map((t) => expandIcs(t, cal, days));
