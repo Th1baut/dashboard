@@ -48,17 +48,20 @@ export function Alerts({ waste = null }: { waste?: { id: string; head: string; t
   const all = [...vig.map((a) => a.id), ...(waste ? [waste.id] : [])];
   const shown = all.filter((x) => !closed.includes(x));
 
-  // Oublie les id qui ne sont plus dans le JSON.
-  const allKey = all.join('|');
+  // Oublie les fermetures périmées. Les id déchets ne sont pas jugés sur la liste courante (waste.json arrive
+  // après vigilance.json : on les effaçait à chaque rafraîchissement) mais sur leur date de collecte.
+  const vigKey = vig.map((v) => v.id).join('|');
   useEffect(() => {
     if (!data) return;
-    const ids = allKey ? allKey.split('|') : [];
+    const ids = vigKey ? vigKey.split('|') : [];
+    const today = new Date().toLocaleDateString('en-CA');
     setClosed((c) => {
-      const kept = c.filter((id) => ids.includes(id));
-      if (kept.length !== c.length) try { localStorage.setItem(KEY, JSON.stringify(kept)); } catch { /* stockage indisponible */ }
-      return kept.length !== c.length ? kept : c;
+      const kept = c.filter((id) => (id.startsWith('dechets-') ? id.slice(8, 18) >= today : ids.includes(id)));
+      if (kept.length === c.length) return c;
+      try { localStorage.setItem(KEY, JSON.stringify(kept)); } catch { /* stockage indisponible */ }
+      return kept;
     });
-  }, [allKey, data]);
+  }, [vigKey, data]);
 
   useEffect(() => {
     // relance aussi le rendu, ce qui masque une alerte dont l'heure de fin passe
