@@ -31,9 +31,13 @@ test('fin exacte : glissé de sortie, le suivant prend le liseré, puis plus ren
   assert.equal(timed(at('10:30') + OUT_MS - 1).length, 2);
   assert.deepEqual(timed(at('10:30') + OUT_MS).map((x) => x.ev.id), ['b']);
 });
-test('en fin de journée, le prochain passe à demain ; demain vide si rien', () => {
+test('en fin de journée, le prochain est demain mais ne clignote pas (plus d’une heure)', () => {
   assert.equal(agendaView(data, at('12:30'))[0].timed.length, 0);
-  assert.equal(agendaView(data, at('12:30'))[1].timed[0].state, 'next');
+  assert.equal(agendaView(data, at('12:30'))[1].timed[0].state, 'upcoming');
+});
+test('clignote seulement dans l’heure qui précède', () => {
+  assert.equal(timed(at('08:59'))[0].state, 'upcoming');
+  assert.equal(timed(at('09:00'))[0].state, 'next');
 });
 test('journée entière : sur le bon jour, fin exclue', () => {
   const v = agendaView(data, at('09:00'));

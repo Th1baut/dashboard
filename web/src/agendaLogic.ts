@@ -2,6 +2,8 @@ import type { AgendaData, AgendaEvent } from './types';
 
 export const OUT_MS = 2000; // durée du glissé de sortie : au-delà, un événement terminé n'est plus rendu
 
+export const NEXT_MS = 60 * 60 * 1000; // un événement ne « respire » que s'il commence dans l'heure
+
 export type EvState = 'current' | 'next' | 'upcoming' | 'out';
 
 export interface EvView {
@@ -65,7 +67,7 @@ export function agendaView(data: AgendaData, nowMs: number): DayView[] {
   }
   if (!busy) {
     const next = views.flatMap((v) => v.timed).find((x) => x.state === 'upcoming');
-    if (next) next.state = 'next';
+    if (next && Date.parse(next.ev.start) - nowMs <= NEXT_MS) next.state = 'next'; // clignote seulement dans l'heure qui précède
   }
   return views;
 }
