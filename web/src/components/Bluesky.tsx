@@ -18,7 +18,7 @@ const icon = { 'aria-hidden': true, width: 16, height: 16, viewBox: '0 0 24 24',
 
 /** Top 5 Bluesky : les nouveaux messages glissent en haut, toucher un message ouvre Bluesky. */
 export function Bluesky() {
-  const { data, error } = useJson<BlueskyData>('data/bluesky.json', 5 * 60 * 1000);
+  const { data, error, reload } = useJson<BlueskyData>('data/bluesky.json', 5 * 60 * 1000);
   const now = useNow();
   const seen = useRef<Set<string> | null>(null);
   const timers = useRef<number[]>([]);
@@ -42,8 +42,8 @@ export function Bluesky() {
 
   const valid = (list?: BlueskyPost[]) => (list ?? []).filter((p) => /^https:\/\/bsky\.app\//.test(p.url));
   const groups = [
-    { title: 'COMPTES SUIVIS', posts: valid(data?.followed) },
-    { title: 'POPULAIRES DANS MON FIL', posts: valid(data?.posts) }
+    { title: 'POPULAIRES DANS MON FIL', posts: valid(data?.posts) },
+    { title: 'MEILLEURS REBLOUSKES', posts: valid(data?.followed) }
   ].filter((g) => g.posts.length > 0);
   const all = groups.flatMap((g) => g.posts);
   const active = useTelex(listRef, '.press-title', all.map((p) => p.uri).join('|') || undefined);
@@ -52,7 +52,7 @@ export function Bluesky() {
 
   return (
     <section className="panel panel-dark bsky" aria-label="Bluesky, top 5">
-      <Directive stale={data && isStale(data.updatedAt, now, STALE_FAST_H) ? staleLabel(data.updatedAt) : null}>BLUESKY · TOP {data?.top ?? 5}</Directive>
+      <Directive stale={data && isStale(data.updatedAt, now, STALE_FAST_H) ? staleLabel(data.updatedAt) : null} update onUpdate={reload}>BLUESKY · TOP {data?.top ?? 5}</Directive>
       <div className="panel-head">
         <span className="c bsky-sub"><span className={error ? 'live off' : 'live'} />{label}</span>
         <span className="c bsky-sub">{data ? `${data.windowHours} DERNIÈRES HEURES` : 'ABONNEMENTS'}</span>

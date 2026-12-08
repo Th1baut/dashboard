@@ -1,22 +1,22 @@
 import type { ReactNode } from 'react';
 
-/** Pastille « données du … » + bouton de mise à jour manuelle (recharge la page : tous les JSON sont relus). */
-export function StalePill({ label }: { label?: string | null }) {
+/** Pastille « données du … » + bouton de mise à jour manuelle (onUpdate relit le JSON du bloc ; sans lui, recharge la page). */
+export function StalePill({ label, onUpdate }: { label?: string | null; onUpdate?: () => void }) {
   return (
     <>
       {label && <span className="stale-pill c">{label}</span>}
-      <button type="button" className="update-btn c" onClick={() => window.location.reload()}>update</button>
+      <button type="button" className="update-btn c" onClick={onUpdate ?? (() => window.location.reload())}>update</button>
     </>
   );
 }
 
 /** En-tête de section (Per Aspera). */
-export function Directive({ children, stale, update }: { children: ReactNode; stale?: string | null; update?: boolean }) {
+export function Directive({ children, stale, update, onUpdate }: { children: ReactNode; stale?: string | null; update?: boolean; onUpdate?: () => void }) {
   return (
     <div className="directive c">
       <span className="directive-dots" aria-hidden="true" />
       {children}
-      {(stale || update) && <StalePill label={stale} />}
+      {(stale || update) && <StalePill label={stale} onUpdate={onUpdate} />}
     </div>
   );
 }

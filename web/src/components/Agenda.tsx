@@ -25,7 +25,7 @@ export function Agenda({ now }: { now: Date }) {
 
   return (
     <section className="agenda" aria-label="Agenda">
-      <Directive stale={stale} update>AGENDA</Directive>
+      <Directive stale={stale} update onUpdate={reload}>AGENDA</Directive>
       {ECRITURE && <BoutonAjouter onClick={() => setFiche(null)} />}
       {ECRITURE && fiche !== undefined && <Fiche ev={fiche ?? undefined} onClose={() => { setFiche(undefined); reload(); }} />}
       {!data ? (
