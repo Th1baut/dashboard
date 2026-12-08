@@ -16,6 +16,7 @@ import { Projects } from './components/Projects';
 import { Agenda } from './components/Agenda';
 import { Repas } from './components/Repas';
 import { isStale, staleLabel, STALE_FAST_H } from './stale';
+import { topoPaths, TOPO_W } from './topo';
 import { modeFor, forcedMode, validHours, MODE_LABEL } from './modes';
 
 const pad = (n: number) => String(n).padStart(2, '0');
@@ -58,19 +59,11 @@ export default function App() {
       <svg className="contours" aria-hidden="true" viewBox="0 0 1180 820" preserveAspectRatio="xMidYMid slice">
         <g className="drift-y">
           <g className="drift-x">
-            {/* Tuile de 1220 de large (x -20 → 1200), dont les courbes se raccordent : copiée à gauche pour boucler sans saut. */}
+            {/* Tuile de TOPO_W de large (x 0 → 1220), raccordée en position et en pente : copiée à gauche pour boucler sans cassure. */}
             <g id="topo">
-              <path d="M-20 160 C 200 110, 380 220, 600 170 S 980 90, 1200 160" />
-              <path d="M-20 300 C 160 250, 420 360, 640 300 S 1000 230, 1200 300" />
-              <path d="M-20 470 C 220 420, 400 540, 660 480 S 980 400, 1200 470" />
-              <path d="M-20 640 C 180 590, 460 700, 700 640 S 1010 570, 1200 640" />
-              <ellipse cx="930" cy="560" rx="150" ry="70" />
-              <ellipse cx="930" cy="560" rx="100" ry="44" />
-              <ellipse cx="930" cy="560" rx="52" ry="22" />
-              <ellipse cx="240" cy="380" rx="90" ry="40" />
-              <ellipse cx="240" cy="380" rx="48" ry="20" />
+              {topoPaths.map((d, i) => <path key={i} d={d} />)}
             </g>
-            <use href="#topo" x="-1220" />
+            <use href="#topo" x={-TOPO_W} />
           </g>
         </g>
       </svg>
