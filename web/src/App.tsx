@@ -56,16 +56,22 @@ export default function App() {
   return (
     <div className={`screen mode-${mode}`}>
       <svg className="contours" aria-hidden="true" viewBox="0 0 1180 820" preserveAspectRatio="xMidYMid slice">
-        <g className="drift">
-          <path d="M-20 160 C 200 110, 380 220, 600 170 S 980 90, 1200 150" />
-          <path d="M-20 300 C 160 250, 420 360, 640 300 S 1000 230, 1200 290" />
-          <path d="M-20 470 C 220 420, 400 540, 660 480 S 980 400, 1200 470" />
-          <path d="M-20 640 C 180 590, 460 700, 700 640 S 1010 570, 1200 630" />
-          <ellipse cx="930" cy="560" rx="150" ry="70" />
-          <ellipse cx="930" cy="560" rx="100" ry="44" />
-          <ellipse cx="930" cy="560" rx="52" ry="22" />
-          <ellipse cx="240" cy="380" rx="90" ry="40" />
-          <ellipse cx="240" cy="380" rx="48" ry="20" />
+        <g className="drift-y">
+          <g className="drift-x">
+            {/* Tuile de 1220 de large (x -20 → 1200), dont les courbes se raccordent : copiée à gauche pour boucler sans saut. */}
+            <g id="topo">
+              <path d="M-20 160 C 200 110, 380 220, 600 170 S 980 90, 1200 160" />
+              <path d="M-20 300 C 160 250, 420 360, 640 300 S 1000 230, 1200 300" />
+              <path d="M-20 470 C 220 420, 400 540, 660 480 S 980 400, 1200 470" />
+              <path d="M-20 640 C 180 590, 460 700, 700 640 S 1010 570, 1200 640" />
+              <ellipse cx="930" cy="560" rx="150" ry="70" />
+              <ellipse cx="930" cy="560" rx="100" ry="44" />
+              <ellipse cx="930" cy="560" rx="52" ry="22" />
+              <ellipse cx="240" cy="380" rx="90" ry="40" />
+              <ellipse cx="240" cy="380" rx="48" ry="20" />
+            </g>
+            <use href="#topo" x="-1220" />
+          </g>
         </g>
       </svg>
 
