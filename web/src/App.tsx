@@ -16,7 +16,7 @@ import { Projects } from './components/Projects';
 import { Agenda } from './components/Agenda';
 import { Repas } from './components/Repas';
 import { isStale, staleLabel, STALE_FAST_H } from './stale';
-import { topoPaths, TOPO_W } from './topo';
+import { Relief } from './components/Relief';
 import { modeFor, forcedMode, validHours, MODE_LABEL } from './modes';
 
 const pad = (n: number) => String(n).padStart(2, '0');
@@ -56,17 +56,7 @@ export default function App() {
 
   return (
     <div className={`screen mode-${mode}`}>
-      <svg className="contours" aria-hidden="true" viewBox="0 0 1180 820" preserveAspectRatio="xMidYMid slice">
-        <g className="drift-y">
-          <g className="drift-x">
-            {/* Tuile de TOPO_W de large (x 0 → 1220), raccordée en position et en pente : copiée à gauche pour boucler sans cassure. */}
-            <g id="topo">
-              {topoPaths.map((d, i) => <path key={i} d={d} />)}
-            </g>
-            <use href="#topo" x={-TOPO_W} />
-          </g>
-        </g>
-      </svg>
+      <Relief />
 
       <div className="layout">
         <Alerts waste={wasteAlertText(waste, now)} />
