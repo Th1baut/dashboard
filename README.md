@@ -24,8 +24,7 @@ Sur OVH, c'est GitHub Actions qui lance les collecteurs ; sur le NAS, ce sera un
 | Vigilance (bandeau d'alertes) | API Météo-France Vigilance, secret `METEOFRANCE_APPLICATION_ID` | V0.2 |
 | Bluesky top 5 (10 h) | API Bluesky, secrets `BLUESKY_HANDLE` et `BLUESKY_APP_PASSWORD` | V0.2 |
 | Steam (wishlist au plus bas historique Steam) | wishlist Steam + IsThereAnyDeal, secrets `STEAM_ID` et `ITAD_API_KEY` | V0.2 |
-| Backlog Notion (3 prochaines tâches, avancement) | API Notion, connexion interne en lecture seule ; secret `NOTION_TOKEN` | V0.3 |
-| Activité GitHub (dépôt dashboard) | API REST GitHub, sans clé ; `GITHUB_TOKEN` fourni par Actions (facultatif) | V0.3 |
+| Projets en cours (tâche courante et avancement de chaque base « Backlog ») | API Notion, connexions internes en lecture seule ; secrets `NOTION_TOKEN` (perso) et `NOTION_TOKEN_PRO` (pro, facultatif) | V0.3 |
 | Déchets Aytré | open data CdA La Rochelle | V0.3 |
 | Agenda perso et enfant (aujourd'hui et demain) | liens « Calendrier public » iCloud, secrets `AGENDA_PERSO_ICS_URLS` et `AGENDA_ENFANT_ICS_URLS` (un lien par ligne, `webcal://` accepté) ; l'agenda pro attend le NAS | V0.5 |
 | Recettes de saison (plats, extras, desserts, apéros) | export CSV Google Sheets (tableur partagé par lien, sans clé), secret `RECETTES_SHEET_ID` (partie entre `/d/` et `/edit`) | V0.6 |
@@ -67,6 +66,18 @@ L'ancienne adresse `https://thibaut-charron.com/dashboard/` n'affiche plus qu'un
 déploiement, le workflow supprime les anciens fichiers du site à cet endroit (`assets`, `icons`, `data`, `manifest.webmanifest`).
 
 Si l'envoi échoue en SFTP, créer la **variable** (onglet *Variables*) `OVH_PROTOCOL` = `ftp`.
+
+## Projets Notion
+
+1. Dans chaque compte Notion, créer une connexion interne (capacité « Lire le contenu » seulement) et mettre son jeton
+   dans le secret `NOTION_TOKEN` (perso) ou `NOTION_TOKEN_PRO` (pro).
+2. Partager la **page** de chaque projet avec la connexion (menu `···` › Connexions), pas seulement la base : le nom
+   du projet est le titre de cette page.
+3. La base doit s'appeler « Backlog » et avoir les colonnes `Titre`, `Statut` et `Ordre`.
+
+Un projet disparaît du tableau quand il n'a plus de tâche « En cours », « À faire » ou « Bloqué ». Tant que
+`NOTION_TOKEN_PRO` est absent, seuls les projets perso sont affichés ; s'il est présent mais ne fonctionne pas, l'ancien
+tableau reste en ligne.
 
 ## Travailler en local
 

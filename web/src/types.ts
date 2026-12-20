@@ -86,22 +86,6 @@ export interface SteamData {
   deals: SteamDeal[]; // vide = carrousel masqué ; trié par réduction décroissante
 }
 
-// ---- data/github.json : activité des dépôts publics (collectors/github.mjs) ----
-export interface GithubRepo {
-  name: string;
-  url: string;                 // html_url
-  description: string | null;
-  pushedAt: string;            // ISO
-  lastCommit: { message: string; date: string; url: string } | null; // message : 1re ligne, 100 caractères max
-  openIssues: number;          // hors pull requests
-  openPulls: number;
-}
-
-export interface GithubData {
-  updatedAt: string;
-  repos: GithubRepo[]; // dépôt dashboard seul (question 6 : A), hors forks et archivés, plus récemment poussé d'abord
-}
-
 // ---- data/waste.json : collecte des déchets, secteur Aytré (collectors/waste.mjs) ----
 export type WasteKind = 'ordures' | 'emballages';
 
@@ -147,24 +131,21 @@ export interface AgendaData {
   missing?: AgendaCal[]; // agenda configuré mais illisible à ce passage
 }
 
-// ---- data/notion.json : prochaines tâches du Backlog « Dashboard maison » (collectors/notion.mjs) ----
-export type TaskStatus = 'À faire' | 'En cours'; // les Bloqué ne sont jamais dans `next`
-
-export interface NotionTask {
-  order: number;          // propriété « Ordre »
-  title: string;
-  status: TaskStatus;
-  version: string | null; // "V0.3"
-  agent: string | null;   // "integrations"
-  url: string;            // page Notion (ne s'ouvre que pour un membre de l'espace)
+// ---- data/notion.json : projets en cours, un par base « Backlog » (collectors/notion.mjs) ----
+export interface NotionProject {
+  name: string;           // titre de la page qui contient le Backlog
+  space: 'PERSO' | 'PRO';
+  step: number;           // rang de la tâche courante parmi les non abandonnées
+  total: number;          // toutes les tâches sauf Abandonné
+  done: number;           // tâches Live
+  title: string;          // tâche courante : En cours, sinon À faire, sinon Bloqué (plus petit « Ordre »)
+  status: 'En cours' | 'À faire' | 'Bloqué';
+  url: string;            // page Notion de la tâche (ne s'ouvre que pour un membre de l'espace)
 }
 
 export interface NotionData {
   updatedAt: string;
-  next: NotionTask[]; // 0 à 3 tâches À faire ou En cours, « Ordre » croissant (les Bloqué sont sautées et comptées)
-  done: number;       // tâches Live
-  total: number;      // toutes les tâches sauf Abandonné
-  blocked: number;    // tâches Bloqué
+  projects: NotionProject[]; // En cours, puis À faire, puis Bloqué, puis par nom ; vide = aucun projet en cours
 }
 
 // ---- data/reglages.json : copie de config/reglages.json (collectors/reglages.mjs) ----

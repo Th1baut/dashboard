@@ -85,7 +85,7 @@ a { color: var(--blue); text-decoration: none; }
 .rolling-strip span { height: 1em; line-height: 1em; text-align: center; }
 
 /* ---------- Grille ---------- */
-.grid { flex: 1; display: grid; grid-template-columns: minmax(0, 47fr) minmax(0, 33fr) 300px; /* 470/330 sur l'iPad ; sur grand écran, presse et agenda grandissent dans ce rapport */ gap: 16px; min-height: 0; }
+.grid { flex: 1; display: grid; grid-template-columns: minmax(0, 40fr) minmax(0, 31fr) 390px; /* 400/310 sur l'iPad ; sur grand écran, presse et agenda grandissent dans ce rapport */ gap: 16px; min-height: 0; }
 .col { display: flex; flex-direction: column; gap: 12px; min-width: 0; }
 .directive {
   display: flex; align-items: center; gap: 8px; background: var(--steel);
@@ -223,42 +223,33 @@ a { color: var(--blue); text-decoration: none; }
 .alerts.dechets .alerts-close:hover, .alerts.dechets .alerts-close:focus-visible { background: #FFFFFF2E; outline: 2px solid #fff; outline-offset: -2px; }
 @keyframes bin-pulse { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.18); } }
 
-/* ---------- Projets (Notion + GitHub) ---------- */
-.projects { gap: 6px; }
+/* ---------- Projets (Notion) ---------- */
+.projects { gap: 4px; }
 .proj-sub { font-size: 14px; color: var(--ink-soft); }
-.proj-tasks, .proj-repos { display: flex; flex-direction: column; gap: 2px; }
-.proj-repos { border-top: 1px solid #22303A33; padding-top: 8px; }
-.proj-first, .proj-next, .proj-repo { display: flex; color: var(--ink); min-height: 44px; }
-.proj-first { align-items: center; gap: 10px; }
-.proj-n { font-size: 32px; font-weight: 700; line-height: 1; color: var(--blue); min-width: 44px; text-align: center; }
-.proj-main { flex: 1; min-width: 0; display: flex; flex-direction: column; }
-.proj-title { font-size: 16px; font-weight: 600; line-height: 1.25; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.proj-meta { font-size: 14px; letter-spacing: .06em; color: var(--ink-soft); display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
-.proj-pill { background: #A24E22; color: #fff; font-weight: 700; font-size: 12px; letter-spacing: .1em; padding: 1px 8px; border-radius: 2px; }
-.proj-next { align-items: center; gap: 10px; font-size: 14px; color: var(--ink-soft); }
-.proj-n-sm { font-size: 18px; font-weight: 700; min-width: 44px; text-align: center; }
-.proj-next-title { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.proj-progress { display: flex; align-items: center; gap: 10px; font-size: 16px; font-weight: 600; }
-.proj-bar { flex: 1; height: 10px; border-radius: 2px; background: #22303A22; overflow: hidden; }
-.proj-fill { height: 100%; background: var(--blue); transition: width 1400ms cubic-bezier(.2, .7, .2, 1); }
-.proj-count { display: inline-flex; gap: 4px; white-space: nowrap; }
-.proj-blocked { color: #A24E22; letter-spacing: .06em; white-space: nowrap; }
-.proj-repo { flex-direction: column; justify-content: center; padding: 0; }
-.proj-repo-name { font-size: 16px; font-weight: 700; letter-spacing: .04em; }
-.proj-commit { font-size: 14px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.proj-repo-meta { font-size: 14px; letter-spacing: .04em; color: var(--ink-soft); }
-.proj-first:focus-visible, .proj-next:focus-visible, .proj-repo:focus-visible { outline: 2px solid var(--blue); outline-offset: 2px; }
+.proj-list { list-style: none; margin: 0; padding: 0; overflow-y: auto; min-height: 0; }
+.proj-list li { border-top: 1px solid #22303A26; }
+.proj-row { display: flex; flex-direction: column; justify-content: center; gap: 2px; min-height: 44px; padding: 6px 2px 7px; color: var(--ink); }
+.proj-row:focus-visible { outline: 2px solid var(--blue); outline-offset: -2px; }
+.proj-head { display: flex; align-items: center; gap: 8px; }
+.proj-name { flex: 1; min-width: 0; font-size: 18px; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.proj-space { font-size: 12px; letter-spacing: .08em; border: 1px solid #22303A55; border-radius: 2px; padding: 0 5px; }
+.proj-step { min-width: 46px; text-align: right; font-size: 19px; font-weight: 700; color: var(--blue); }
+.proj-status { width: 72px; text-align: center; padding: 1px 0; border: 1px solid transparent; border-radius: 2px; font-size: 12px; font-weight: 700; letter-spacing: .08em; white-space: nowrap; }
+.proj-status.encours { background: #A24E22; color: #fff; }
+.proj-status.afaire { background: var(--blue); color: #fff; }
+.proj-status.bloque { border-color: #A24E22; color: #A24E22; }
+.proj-title { font-size: 15px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.proj-bar { display: block; height: 6px; margin-top: 2px; border-radius: 2px; background: #22303A22; overflow: hidden; }
+.proj-fill { display: block; height: 100%; background: var(--blue); transition: width 1400ms cubic-bezier(.2, .7, .2, 1); }
+@media (min-width: 901px) { .projects { flex: 1; min-height: 0; } }
 
 /* ---------- Modes matin / journée / soir (même grille, mise en avant) ---------- */
 .mode-soir .bsky, .mode-soir .steam { order: -1; }
-.mode-matin .proj-next, .mode-matin .proj-repos, .mode-soir .proj-next, .mode-soir .proj-repos { display: none; } /* Projets réduit à la prochaine tâche */
 @media (min-width: 901px) {
   .mode-journee .press, .mode-journee .bsky, .mode-matin .press, .mode-matin .bsky { flex: 1; }
   .mode-soir .bsky { flex: 2.4; }
   .mode-soir .press { flex: 1; }
 }
-.mode-journee .projects { gap: 4px; } /* Projets en grand tient à 1180×820 avec Steam et NAS */
-@media (min-width: 901px) { .mode-journee .proj-repo:nth-child(n+2) { display: none; } } /* un seul dépôt en journée : sinon la colonne déborde */
 
 /* ---------- Page Réglages (lecture seule) ---------- */
 .reglages { flex: 1; min-height: 0; overflow: auto; gap: 12px; color: var(--ink); }

@@ -88,18 +88,12 @@ jobs:
           ITAD_API_KEY: ${{ secrets.ITAD_API_KEY }}
         run: node collectors/steam.mjs web/dist/data
 
-      - name: Collecteur GitHub
-        id: github
-        continue-on-error: true
-        env:
-          GITHUB_TOKEN: ${{ github.token }}
-        run: node collectors/github.mjs web/dist/data
-
       - name: Collecteur Notion
         id: notion
         continue-on-error: true
         env:
           NOTION_TOKEN: ${{ secrets.NOTION_TOKEN }}
+          NOTION_TOKEN_PRO: ${{ secrets.NOTION_TOKEN_PRO }}
         run: node collectors/notion.mjs web/dist/data
 
       - name: Collecteur agenda
@@ -210,7 +204,7 @@ jobs:
 
       - name: Signaler le collecteur Notion en échec
         if: steps.notion.outcome == 'failure'
-        run: echo "::warning::Le collecteur Notion a échoué ; les anciennes tâches du Backlog restent en ligne."
+        run: echo "::warning::Le collecteur Notion a échoué ; les anciens projets restent en ligne."
 
       - name: Signaler le collecteur agenda en échec
         if: steps.agenda.outcome == 'failure'
@@ -219,7 +213,3 @@ jobs:
       - name: Signaler le collecteur recettes en échec
         if: steps.recettes.outcome == 'failure'
         run: echo "::warning::Le collecteur recettes a échoué ; les anciennes recettes restent en ligne."
-
-      - name: Signaler le collecteur GitHub en échec
-        if: steps.github.outcome == 'failure'
-        run: echo "::warning::Le collecteur GitHub a échoué ; l'ancienne activité GitHub reste en ligne."

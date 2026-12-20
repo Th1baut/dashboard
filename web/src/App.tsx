@@ -128,15 +128,15 @@ export default function App() {
           </div>
           <div className="col">
             <Agenda now={now} />
-          </div>
-          <div className="col">
-            <Projects now={now} />
-            <Steam />
             <section className="panel panel-dark nas">
               <div className="panel-head"><h2 className="c">NAS · STOCKAGE</h2><span className="c tag">V0.4</span></div>
               <div className="gauge-bar" aria-hidden="true"><div className="gauge-scale" /></div>
               <p>En attente du NAS.</p>
             </section>
+          </div>
+          <div className="col">
+            <Projects now={now} />
+            <Steam />
           </div>
         </main>
         )}
