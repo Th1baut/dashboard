@@ -190,3 +190,10 @@ export interface RecettesData {
   plats: Recette[]; // plats de la saison, sans doublon, triés par nom
   extras: { titre: string; recettes: Recette[] }[]; // « Pour <Prénom> », Dessert, Apéro, dans l'ordre d'affichage
 }
+
+// Noteur de journée (envoyé au Google Apps Script, une ligne par jour)
+export interface MoodEntry {
+  date: string;     // "YYYY-MM-DD", date locale
+  note: number;     // 1 à 5
+  malade: boolean;
+}

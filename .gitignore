@@ -1,3 +1,6 @@
 node_modules/
 web/dist/
 web/public/data/
+.env
+.env.*
+!.env.example

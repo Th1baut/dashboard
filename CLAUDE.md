@@ -13,6 +13,7 @@ Propriétaire : Thibaut. Langue du projet, des commentaires et des messages de c
 ## Sécurité
 - Clés et mots de passe : uniquement dans les secrets GitHub (puis le `.env` du NAS, non versionné). Jamais dans `web/`, jamais dans un JSON publié, jamais dans un commit.
 - Rien de privé sur OVH, sauf l'agenda en lecture et les suggestions de recettes (décision de Thibaut du 06/12/2026) : il n'y va qu'une fois le site déplacé dans un dossier au nom secret (tâche « Adresse secrète », décision de Thibaut, risque de fuite du lien accepté). Les Rappels, les courses et l'écriture d'événements attendent le NAS.
+- Exception à « jamais d'appel direct à une API tierce » (décision de Thibaut du 26/12/2026, tâche DSH45) : le noteur de journée envoie {date, note, malade} à un Google Apps Script en lien secret, dont l'URL vient du secret GitHub `MOOD_URL` (variable `VITE_MOOD_URL` au build). Risque accepté : l'URL est lisible dans le JS publié, donc quiconque a l'adresse secrète du site peut écrire de fausses notes dans le Sheet (pas les lire). Valable jusqu'à la bascule NAS, où l'envoi passera par le serveur du NAS.
 - Tant que l'adresse secrète n'est pas en place, le site OVH est public : pas de données personnelles dans les JSON (noms d'enfants, adresses, agenda).
 
 ## Style (maquettes : https://claude.ai/artifact/AwxNYKzzyNagSXrtWXovMp)

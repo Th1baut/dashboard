@@ -13,6 +13,7 @@ import { wasteAlertText } from './wasteLogic';
 import type { WasteData, ReglagesData } from './types';
 import { Reglages } from './components/Reglages';
 import { Projects } from './components/Projects';
+import { Mood } from './components/Mood';
 import { Agenda } from './components/Agenda';
 import { Repas } from './components/Repas';
 import { isStale, staleLabel, STALE_FAST_H } from './stale';
@@ -127,6 +128,7 @@ export default function App() {
             <Bluesky />
           </div>
           <div className="col">
+            {evening && <Mood />}
             <Agenda now={now} />
             <section className="panel panel-dark nas">
               <div className="panel-head"><h2 className="c">NAS · STOCKAGE</h2><span className="c tag">V0.4</span></div>

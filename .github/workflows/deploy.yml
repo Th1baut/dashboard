@@ -32,6 +32,8 @@ jobs:
 
       - name: Construire le site
         working-directory: web
+        env:
+          VITE_MOOD_URL: ${{ secrets.MOOD_URL }}
         run: npm run build
 
       # Garde-fou : l'écriture d'agenda ne doit jamais être publiée sur OVH (elle n'existe que dans le build NAS).

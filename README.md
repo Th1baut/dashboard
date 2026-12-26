@@ -49,6 +49,7 @@ Le site principal (`www/`) n'est pas touché.
 | `OVH_FTP_USER` | l'identifiant FTP OVH |
 | `OVH_FTP_PASSWORD` | le mot de passe FTP |
 | `DASHBOARD_SECRET_PATH` | le chemin secret de la page (voir ci-dessous) |
+| `MOOD_URL` | l'adresse du script Google du noteur de journée (voir `apps-script/mood.gs`) |
 
 **Lien secret.** Le dépôt étant public, la page n'est pas protégée par mot de passe mais cachée derrière une adresse
 impossible à deviner : `https://thibaut-charron.com/dashboard/<DASHBOARD_SECRET_PATH>/`. Sans ce secret, le déploiement
