@@ -351,6 +351,13 @@ a.repas-nom { color: var(--blue); display: flex; align-items: center; min-height
 .mood-face input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
 .mood-face:has(:focus-visible) { outline: 3px solid #fff; outline-offset: 2px; }
 .mood-face:has(:checked) { opacity: 1; transform: translateY(-3px); border-color: #F3EEE8; }
+/* Survol réservé aux pointeurs précis : sur l'iPad tactile, il resterait collé après le toucher. */
+@media (hover: hover) {
+  .mood-face:hover { opacity: 1; transform: translateY(-2px); border-color: #F3EEE880; }
+  .mood-face:has(:checked):hover { transform: translateY(-3px); border-color: #F3EEE8; }
+  .mood-save:not(:disabled):hover { background: #BC5826; }
+  .mood-sick:hover { background: #FFFFFF26; }
+}
 .mood-legend { display: flex; justify-content: space-between; font-size: 12px; letter-spacing: .08em; color: #B9B0A7; margin-top: -4px; }
 .mood-row { display: flex; align-items: center; gap: 12px; }
 .mood-sick { flex: 1; min-height: 44px; display: flex; align-items: center; gap: 10px; background: #FFFFFF14; border-radius: 3px; padding: 0 12px; cursor: pointer; font-size: 15px; }
